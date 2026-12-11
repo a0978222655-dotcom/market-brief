@@ -210,18 +210,73 @@ def breadth(pair):
     if pair:
         allowed=attempt(listed_codes) or set();p=attempt(twstock,pair[0][1]) or {};v=[[i+1,c,n,fmt(vol/1000),signed(ch/(cl-ch)*100)+'%'] for i,(c,(n,cl,ch,vol)) in enumerate(sorted(((c,r) for c,r in p.items() if c in allowed and r[1]-r[2]>0),key=lambda x:-x[1][3])[:3])]
     return sec('上市收盤統計',[table('上市股票漲跌停',['交易日','漲停','跌停'],rows),table('上市成交量前三（排除金融公司，待調整為全普通股）',['名次','代號','名稱','張數','漲跌幅'],v)],['上櫃統計待實測；不以固定 ±10% 粗略判斷漲跌停。'],[('TWSE',LINKS['tw']),('TPEx',LINKS['otc'])],'partial' if rows or v else 'missing')
+US_RELATED={
+'MU':'2408 南亞科、2344 華邦電、8299 群聯、3260 威剛（記憶體產業）',
+'ANT':'2382 廣達、6669 緯穎、3231 緯創（AI伺服器產業）',
+'SNDK':'8299 群聯、3260 威剛、8271 宇瞻（NAND及SSD）',
+'NVDA':'2330 台積電、2317 鴻海、2382 廣達、3231 緯創（AI晶片與伺服器）',
+'LITE':'3081 聯亞、4979 華星光、3363 上詮（光通訊產業）',
+'META':'2382 廣達、6669 緯穎、3231 緯創（雲端伺服器產業）',
+'INTC':'2330 台積電、3037 欣興（晶圓代工及載板產業）',
+'GOOGL':'2330 台積電、2345 智邦、6669 緯穎（雲端基礎建設）',
+'AVGO':'2330 台積電、2345 智邦；3443 創意、3661 世芯-KY、2454 聯發科（ASIC同題材）',
+'AMZN':'6669 緯穎、2382 廣達、3231 緯創（雲端伺服器產業）',
+'AMD':'2330 台積電、2376 技嘉、3231 緯創（晶片及伺服器產業）',
+'AAPL':'2317 鴻海、3008 大立光、4938 和碩（消費電子產業）',
+'SKHY':'2408 南亞科、2344 華邦電、8299 群聯（記憶體產業）'}
+def mover_news(symbol,date):
+    from email.utils import parsedate_to_datetime
+    usday=dt.date.fromisoformat(date);ny=ZoneInfo('America/New_York')
+    end=dt.datetime.combine(usday,dt.time(16),ny)
+    begin=dt.datetime.combine(usday-dt.timedelta(days=1),dt.time(16),ny)
+    query=f'{US[symbol]} {symbol} stock shares after:{(usday-dt.timedelta(days=2)).isoformat()} before:{(usday+dt.timedelta(days=1)).isoformat()}'
+    url='https://news.google.com/rss/search'
+    root=ET.fromstring(get(url,{'q':query,'hl':'en-US','gl':'US','ceid':'US:en'}).content)
+    out=[]
+    for item in root.findall('.//item'):
+        try:
+            when=parsedate_to_datetime(item.findtext('pubDate','')).astimezone(ny)
+            if not begin<=when<=end:continue
+            title=item.findtext('title','').strip();link=item.findtext('link','').strip()
+            if not title or not link.startswith('https://'):continue
+            if not any(k in title.lower() for k in (symbol.lower(),US[symbol].lower())) and symbol not in title:continue
+            out.append((title,link,when))
+        except (TypeError,ValueError):continue
+    out.sort(key=lambda x:x[2],reverse=True)
+    return out[:3]
 def us(q):
-    rows=[[s,n,v[0],fmt(v[1]),signed(v[2]),signed(v[3])+'%'] for s,n in US.items() if (v:=q.get(s))];notes=['ANT、SKHY 均採 Nasdaq 美股；APPL 修正為 AAPL。','無付費 AI：新聞因果與台股供應鏈待人工核對。'];same={s:q[s] for s in US if s in q}
-    if same:
-        latest=max(v[0] for v in same.values());same={s:v for s,v in same.items() if v[0]==latest};a=max(same,key=lambda s:same[s][3]);b=min(same,key=lambda s:same[s][3]);notes.append(f'已取得且同交易日 {latest} 的標的：最大漲跌幅排序首位 {a} {signed(same[a][3])}%；末位 {b} {signed(same[b][3])}%。')
-    return sec('指定美股收盤資料',[table('美股',['代號','名稱','交易日','收盤','漲跌','漲跌幅'],rows)],notes,[('Yahoo Finance','https://finance.yahoo.com/')],'partial' if rows else 'missing')
+    anchors=[q[s][0] for s in ['^DJI','^IXIC','^GSPC'] if s in q]
+    latest=max(anchors,default=None)
+    same={s:q[s] for s in US if s in q and q[s][0]==latest}
+    ordered=sorted(same,key=lambda s:(-same[s][3],s))
+    rows=[[s,US[s],fmt(same[s][1]),signed(same[s][2]),signed(same[s][3])+'%'] for s in ordered]
+    notes=['只比較同一正常交易時段的收盤價，未混入盤中、盤後或過期行情。台股關聯為產業觀察，非皆為直接供應商。']
+    sources=[('Yahoo Finance','https://finance.yahoo.com/')]
+    movers={}
+    if len(same)==len(US):
+        for key,s,condition in [('gainer',ordered[0],same[ordered[0]][3]>0),('loser',ordered[-1],same[ordered[-1]][3]<0)]:
+            if not condition:continue
+            news=attempt(mover_news,s,latest) or []
+            titles=[title for title,_,_ in news]
+            # News retrieval is not causal verification. Display dated headlines as evidence, not invented causal analysis.
+            reason='當日相關消息：'+'；'.join(titles)+'。以上為同期新聞，未自動認定單一因果。' if titles else '未取得可核對的當日個股新聞，不以漲跌幅臆測原因。'
+            movers[key]={'symbol':s,'name':US[s],'date':latest,'close':fmt(same[s][1]),'pct':signed(same[s][3])+'%','reason':reason,'related':US_RELATED.get(s,'')}
+            sources.extend((title,link) for title,link,_ in news)
+        if 'gainer' not in movers:notes.append('本日指定清單沒有上漲股。')
+        if 'loser' not in movers:notes.append('本日指定清單沒有下跌股。')
+        notes.append('免費自動模式提供同期新聞線索；具體漲跌因果仍需研究核對。')
+    else:
+        notes.append('缺少同日行情：'+', '.join(s for s in US if s not in same)+'；未從部分股票認定完整清單的最大漲跌。')
+    result=sec(f'{latest or "無交易日"} 正常交易時段收盤；{len(same)}/{len(US)}檔。',[table('指定美股漲跌幅排序',['代號','名稱','收盤（USD）','漲跌','漲跌幅'],rows)],notes,sources,'ok' if len(same)==len(US) else 'partial' if rows else 'missing')
+    result['movers']=movers
+    return result
 def themes():
     feeds=[('Fed','https://www.federalreserve.gov/feeds/press_all.xml'),('BLS','https://www.bls.gov/feed/bls_latest.rss')];rows=[]
     for name,url in feeds:
         def load():
             root=ET.fromstring(get(url).content);return [[name,i.findtext('pubDate',''),i.findtext('title',''),i.findtext('link','')] for i in root.findall('.//item')[:5]]
         rows+=attempt(load) or []
-    return sec('官方近期公告（依來源日期；不是已核實的漲跌原因）',[table('官方新聞',['來源','發布時間','標題','連結'],rows)],['CPI、非農的實際/預期/前值及市場原因未自動解析。'],[(n,u) for n,u in feeds],'partial' if rows else 'missing')
+    return sec('新聞與消息｜官方近期公告（依發布日期）',[table('官方新聞',['來源','發布時間','標題','連結'],rows)],['CPI、非農的實際/預期/前值及市場原因未自動解析。'],[(n,u) for n,u in feeds],'partial' if rows else 'missing')
 def main():
     with ThreadPoolExecutor(2) as pool:
         a=pool.submit(daypair);b=pool.submit(yahoo_quotes);pair=a.result();q=b.result()
