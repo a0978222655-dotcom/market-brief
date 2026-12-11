@@ -1,6 +1,6 @@
 {
   "date": "2026-12-10",
-  "generated_at": "2026-12-11",
+  "generated_at": "2026-12-11T11:46:00+08:00",
   "sections": {
     "market": {
       "summary": "前一交易日收盤；第三方公開報導交叉參考，非交易所 API 完整驗收。",
@@ -41,14 +41,14 @@
               "2026-12-09",
               "待核實",
               "待核實",
-              "待核實"
+              "+3.29%"
             ],
             [
               "TSM ADR",
               "2026-12-09",
-              "待核實",
-              "待核實",
-              "待核實"
+              "341.43",
+              "+3.79",
+              "+1.12%"
             ],
             [
               "台指期日夜盤",
@@ -124,30 +124,111 @@
         {
           "title": "期交所",
           "url": "https://www.taifex.com.tw/"
+        },
+        {
+          "title": "TSM 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nyse-tsm/historical"
+        },
+        {
+          "title": "12/10 盤前費半",
+          "url": "https://taipeiticker.com/en/2026-12-10.html"
         }
       ],
       "status": "partial"
     },
     "etf": {
-      "summary": "12/9 歷史持股快照來源已定位；完整張數尚待官方比對。",
-      "tables": [],
+      "status": "ok",
+      "summary": "2026-12-09 公開持股快照差額（非成交紀錄）",
+      "tables": [
+        {
+          "title": "ETF 股數變化",
+          "columns": [
+            "基金",
+            "異動",
+            "股票",
+            "張數"
+          ],
+          "rows": [
+            [
+              "00403A",
+              "新增",
+              "6271 同欣電",
+              "+100"
+            ],
+            [
+              "00403A",
+              "出清",
+              "2308 台達電",
+              "-200"
+            ],
+            [
+              "00403A",
+              "加碼",
+              "2383 台光電",
+              "+50"
+            ],
+            [
+              "00403A",
+              "加碼",
+              "3008 大立光",
+              "+40"
+            ],
+            [
+              "00403A",
+              "加碼",
+              "3661 世芯-KY",
+              "+30"
+            ],
+            [
+              "00403A",
+              "加碼",
+              "3443 創意",
+              "+25"
+            ],
+            [
+              "00403A",
+              "減碼",
+              "2449 京元電子",
+              "-350"
+            ],
+            [
+              "00981A",
+              "減碼",
+              "2454 聯發科",
+              "-564"
+            ],
+            [
+              "00981A",
+              "加碼",
+              "2345 智邦",
+              "+307"
+            ],
+            [
+              "00981A",
+              "加碼",
+              "3443 創意",
+              "+47"
+            ]
+          ]
+        }
+      ],
       "notes": [
-        "不把未取得的資料標成零。"
+        "兩日快照差額，非基金實際成交。統一投信官方介接尚未完成。"
       ],
       "sources": [
         {
-          "title": "00403A 歷史快照",
-          "url": "https://zdsetf.com/etf/00403A?on=2026-12-09"
+          "title": "CMoney 00403A",
+          "url": "https://cmnews.com.tw/article/etfchief-8e1ddc76-f3be-11f1-b78d-f4ff0f4bae18"
         },
         {
-          "title": "00981A 歷史快照",
-          "url": "https://zdsetf.com/etf/00981A?on=2026-12-09"
+          "title": "00981A",
+          "url": "https://popostock.cc/blog/2026-12-09-active-etf-consensus/"
         }
-      ],
-      "status": "missing"
+      ]
     },
     "institution": {
-      "summary": "上市法人金額，單位億元。",
+      "status": "ok",
+      "summary": "2026-12-09 上市法人及上櫃股票買賣超，億元；兩市場採所列來源口徑。",
       "tables": [
         {
           "title": "三大法人",
@@ -160,57 +241,44 @@
           "rows": [
             [
               "外資",
-              "約 -357.3",
-              "待核實",
-              "待核實"
+              "-357.31",
+              "-18.08",
+              "-375.39"
             ],
             [
               "投信",
-              "約 +19.9",
-              "待核實",
-              "待核實"
+              "+19.92",
+              "+23.95",
+              "+43.87"
             ],
             [
               "自營商",
-              "約 -17.6",
-              "待核實",
-              "待核實"
+              "-17.56",
+              "-3.07",
+              "-20.63"
             ],
             [
               "合計",
               "-354.94",
-              "待核實",
-              "待核實"
+              "+2.81",
+              "-352.13"
             ]
           ]
         }
       ],
       "notes": [
-        "上櫃與全市場金額來源存在差異，暫不推算。"
+        "上市取證交所統計轉載；上櫃取股票統計，不混入全商品統計。上市金額已四捨五入至億元小數兩位，逐項與合計可能差0.01億元。"
       ],
       "sources": [
         {
-          "title": "上市法人",
-          "url": "https://histock.tw/tw"
+          "title": "上市兩日統計",
+          "url": "https://news.taiwannet.com.tw/news/231447/12-10%E6%B3%95%E4%BA%BA%E8%B2%B7%E8%B6%85-%E8%B3%A3%E8%B6%85-%E5%89%8D20%E5%90%8D%E5%8F%8A%E7%9B%A4%E5%BE%8C%E8%A7%A3%E6%9E%90%EF%BC%9A%E5%A4%96%E8%B3%87%E8%B3%A3%E8%B6%85%E6%94%B6%E6%96%82-%E5%8F%B0%E8%82%A1%E5%B0%8F%E5%8F%8D%E5%BD%88.html?categoryId=Industry"
         },
         {
-          "title": "中央社 12/9",
-          "url": "https://tw.stock.yahoo.com/news/%E4%B8%89%E5%A4%A7%E6%B3%95%E4%BA%BA%E8%B3%A3%E8%B6%85%E5%8F%B0%E8%82%A1354-94%E5%84%84%E5%85%83-071108723.html/"
-        },
-        {
-          "title": "證交所",
-          "url": "https://www.twse.com.tw/"
-        },
-        {
-          "title": "櫃買中心",
-          "url": "https://www.tpex.org.tw/"
-        },
-        {
-          "title": "期交所",
-          "url": "https://www.taifex.com.tw/"
+          "title": "上櫃股票逐項金額",
+          "url": "https://www.moneydj.com/KMDJ/news/newsviewer.aspx?a=43aa2533-bb9a-4acf-93bf-951226eb28c1"
         }
-      ],
-      "status": "partial"
+      ]
     },
     "margin": {
       "summary": "融資金額（億元），前一交易日盤後資料。",
@@ -261,26 +329,40 @@
       "status": "partial"
     },
     "ranking": {
-      "summary": "上市上櫃三大法人合計個股排行尚未完成過濾及官方查核。",
-      "tables": [],
+      "status": "partial",
+      "summary": "12/9 公開排行榜，已取得上櫃賣超前三及部分上市買超。",
+      "tables": [
+        {
+          "title": "上櫃賣超前三（張）",
+          "columns": [
+            "股票",
+            "合計"
+          ],
+          "rows": [
+            [
+              "1815 富喬",
+              "-5,301"
+            ],
+            [
+              "6190 萬泰科",
+              "-1,673"
+            ],
+            [
+              "3105 穩懋",
+              "-1,532"
+            ]
+          ]
+        }
+      ],
       "notes": [
-        "買賣超各三檔，排除金融、ETF、債券。"
+        "其餘榜單未完成原始報表核對。"
       ],
       "sources": [
         {
-          "title": "證交所",
-          "url": "https://www.twse.com.tw/"
-        },
-        {
-          "title": "櫃買中心",
-          "url": "https://www.tpex.org.tw/"
-        },
-        {
-          "title": "期交所",
-          "url": "https://www.taifex.com.tw/"
+          "title": "上櫃賣超日報",
+          "url": "https://www.moneydj.com/KMDJ/news/newsviewer.aspx?a=944d3d48-b059-46ac-8485-586a95ffa6cf"
         }
-      ],
-      "status": "missing"
+      ]
     },
     "breadth": {
       "summary": "普通股收盤漲跌停，上市與上櫃分開。",
