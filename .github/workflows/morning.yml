@@ -48,11 +48,12 @@ jobs:
         run: |
           mkdir -p _site/reports
           cp index.html manifest.json sw.js icon.svg .nojekyll _site/
-          if [ "${PUBLISH}" = "true" ]; then
-            cp reports/*.json _site/reports/
-          else
-            printf '{"dates":[]}' > _site/reports/index.json
+          # Publish committed, curated reports even when automatic data release is disabled.
+          if [ "${PUBLISH}" != "true" ]; then
+            git checkout -- reports/
+            git clean -f -- reports/
           fi
+          cp reports/*.json _site/reports/
         env:
           PUBLISH: ${{ vars.PUBLISH_MARKET_DATA }}
       - uses: actions/upload-pages-artifact@v3
