@@ -1,0 +1,399 @@
+{
+  "date": "2026-12-10",
+  "generated_at": "2026-12-11",
+  "sections": {
+    "market": {
+      "summary": "前一交易日收盤；第三方公開報導交叉參考，非交易所 API 完整驗收。",
+      "tables": [
+        {
+          "title": "指數與個股",
+          "columns": [
+            "名稱",
+            "交易日",
+            "收盤",
+            "漲跌",
+            "漲跌幅"
+          ],
+          "rows": [
+            [
+              "DJI",
+              "2026-12-09",
+              "50,735.17",
+              "-3.63",
+              "-0.01%"
+            ],
+            [
+              "NASDAQ",
+              "2026-12-09",
+              "24,063.38",
+              "+37.28",
+              "+0.16%"
+            ],
+            [
+              "S&P 500",
+              "2026-12-09",
+              "7,258.07",
+              "+0.99",
+              "+0.01%"
+            ],
+            [
+              "SOX",
+              "2026-12-09",
+              "待核實",
+              "待核實",
+              "待核實"
+            ],
+            [
+              "TSM ADR",
+              "2026-12-09",
+              "待核實",
+              "待核實",
+              "待核實"
+            ],
+            [
+              "台指期日夜盤",
+              "2026-12-09",
+              "待核實",
+              "待核實",
+              "待核實"
+            ],
+            [
+              "加權",
+              "2026-12-09",
+              "38,633.29",
+              "-343.52",
+              "-0.88%"
+            ],
+            [
+              "台積電",
+              "2026-12-09",
+              "2,120",
+              "-10",
+              "-0.47%"
+            ]
+          ]
+        },
+        {
+          "title": "成交值（億元）",
+          "columns": [
+            "日期",
+            "金額",
+            "較前日"
+          ],
+          "rows": [
+            [
+              "2026-12-09",
+              "5,667.31",
+              "待核實"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "成交金額取同一第三方日報口徑，不等於成交股數；與其他來源口徑不同，官方成交量仍待驗收。"
+      ],
+      "sources": [
+        {
+          "title": "AP 美股收盤",
+          "url": "https://apnews.com/article/462bbf048c25bf89daa57e629a7ef3ca"
+        },
+        {
+          "title": "台股廣度日報",
+          "url": "https://breadthdaily.com/tw/2026/12/09/"
+        },
+        {
+          "title": "台灣金融市場日報",
+          "url": "https://roy5168.github.io/taiwan-market-daily/"
+        },
+        {
+          "title": "台積電 12/9 行情",
+          "url": "https://www.twsemovers.app/days/2026-12-09/"
+        },
+        {
+          "title": "12/10 台股收盤",
+          "url": "https://money.udn.com/money/story/12509/9932036?from=edn_editorrelated_story"
+        },
+        {
+          "title": "證交所",
+          "url": "https://www.twse.com.tw/"
+        },
+        {
+          "title": "櫃買中心",
+          "url": "https://www.tpex.org.tw/"
+        },
+        {
+          "title": "期交所",
+          "url": "https://www.taifex.com.tw/"
+        }
+      ],
+      "status": "partial"
+    },
+    "etf": {
+      "summary": "12/9 歷史持股快照來源已定位；完整張數尚待官方比對。",
+      "tables": [],
+      "notes": [
+        "不把未取得的資料標成零。"
+      ],
+      "sources": [
+        {
+          "title": "00403A 歷史快照",
+          "url": "https://zdsetf.com/etf/00403A?on=2026-12-09"
+        },
+        {
+          "title": "00981A 歷史快照",
+          "url": "https://zdsetf.com/etf/00981A?on=2026-12-09"
+        }
+      ],
+      "status": "missing"
+    },
+    "institution": {
+      "summary": "上市法人金額，單位億元。",
+      "tables": [
+        {
+          "title": "三大法人",
+          "columns": [
+            "法人",
+            "上市",
+            "上櫃",
+            "兩市合計"
+          ],
+          "rows": [
+            [
+              "外資",
+              "約 -357.3",
+              "待核實",
+              "待核實"
+            ],
+            [
+              "投信",
+              "約 +19.9",
+              "待核實",
+              "待核實"
+            ],
+            [
+              "自營商",
+              "約 -17.6",
+              "待核實",
+              "待核實"
+            ],
+            [
+              "合計",
+              "-354.94",
+              "待核實",
+              "待核實"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "上櫃與全市場金額來源存在差異，暫不推算。"
+      ],
+      "sources": [
+        {
+          "title": "上市法人",
+          "url": "https://histock.tw/tw"
+        },
+        {
+          "title": "中央社 12/9",
+          "url": "https://tw.stock.yahoo.com/news/%E4%B8%89%E5%A4%A7%E6%B3%95%E4%BA%BA%E8%B3%A3%E8%B6%85%E5%8F%B0%E8%82%A1354-94%E5%84%84%E5%85%83-071108723.html/"
+        },
+        {
+          "title": "證交所",
+          "url": "https://www.twse.com.tw/"
+        },
+        {
+          "title": "櫃買中心",
+          "url": "https://www.tpex.org.tw/"
+        },
+        {
+          "title": "期交所",
+          "url": "https://www.taifex.com.tw/"
+        }
+      ],
+      "status": "partial"
+    },
+    "margin": {
+      "summary": "融資金額（億元），前一交易日盤後資料。",
+      "tables": [
+        {
+          "title": "融資餘額",
+          "columns": [
+            "市場",
+            "餘額",
+            "日增減"
+          ],
+          "rows": [
+            [
+              "上市",
+              "4,292.00",
+              "+1.05"
+            ],
+            [
+              "上櫃",
+              "1,335.67",
+              "+12.87"
+            ],
+            [
+              "合計",
+              "5,627.67",
+              "+13.92"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "合計為兩市場相加，原始官方資料仍待自動驗收。"
+      ],
+      "sources": [
+        {
+          "title": "上市融資",
+          "url": "https://www.wantgoo.com/stock/margin-trading/market-price/taiex"
+        },
+        {
+          "title": "12/9 信用交易",
+          "url": "https://m.esunsec.com.tw/news/instant-detail.aspx?id=%7B5BE18BDD-BAC5-4EDD-8AFA-4811A44596A4%7D"
+        },
+        {
+          "title": "12/10 信用交易",
+          "url": "https://money-link.com.tw/TWStock/TWStockMarket.aspx?optionType=2"
+        }
+      ],
+      "status": "partial"
+    },
+    "ranking": {
+      "summary": "上市上櫃三大法人合計個股排行尚未完成過濾及官方查核。",
+      "tables": [],
+      "notes": [
+        "買賣超各三檔，排除金融、ETF、債券。"
+      ],
+      "sources": [
+        {
+          "title": "證交所",
+          "url": "https://www.twse.com.tw/"
+        },
+        {
+          "title": "櫃買中心",
+          "url": "https://www.tpex.org.tw/"
+        },
+        {
+          "title": "期交所",
+          "url": "https://www.taifex.com.tw/"
+        }
+      ],
+      "status": "missing"
+    },
+    "breadth": {
+      "summary": "普通股收盤漲跌停，上市與上櫃分開。",
+      "tables": [
+        {
+          "title": "漲跌停家數",
+          "columns": [
+            "市場",
+            "漲停",
+            "跌停",
+            "漲停較前日",
+            "跌停較前日"
+          ],
+          "rows": [
+            [
+              "上市",
+              8,
+              2,
+              "待核實",
+              "待核實"
+            ],
+            [
+              "上櫃",
+              12,
+              2,
+              "待核實",
+              "待核實"
+            ],
+            [
+              "合計",
+              20,
+              4,
+              "待核實",
+              "待核實"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "成交量前三名尚未核實。"
+      ],
+      "sources": [
+        {
+          "title": "普通股廣度",
+          "url": "https://breadthdaily.com/tw/2026/12/09/"
+        },
+        {
+          "title": "前日廣度",
+          "url": "https://breadthdaily.com/tw/2026/12/09/"
+        }
+      ],
+      "status": "partial"
+    },
+    "us": {
+      "summary": "指定美股完整收盤及漲跌排行尚待資料驗收。",
+      "tables": [],
+      "notes": [
+        "不把部分樣本當成完整最大漲跌排名。ANT、SKHY 代號待確認。"
+      ],
+      "sources": [
+        {
+          "title": "Reuters",
+          "url": "https://www.reuters.com/business/wall-st-futures-drop-nvidia-warning-hawkish-fed-sap-sentiment-2026-12-10/"
+        }
+      ],
+      "status": "missing"
+    },
+    "themes": {
+      "summary": "Fed 決策後美股震盪，標普與道瓊大致持平，那斯達克小幅上揚；台股前一日收跌。",
+      "tables": [
+        {
+          "title": "盤前重點",
+          "columns": [
+            "題材",
+            "觀察"
+          ],
+          "rows": [
+            [
+              "FOMC",
+              "決策發布後市場先跌後回穩"
+            ],
+            [
+              "台股",
+              "加權收低、法人賣超"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "市場解讀為公開報導整理，不代表已證實唯一原因。CPI、非農完整數值待查。"
+      ],
+      "sources": [
+        {
+          "title": "AP",
+          "url": "https://apnews.com/article/462bbf048c25bf89daa57e629a7ef3ca"
+        },
+        {
+          "title": "Fed",
+          "url": "https://www.federalreserve.gov/"
+        },
+        {
+          "title": "BLS",
+          "url": "https://www.bls.gov/"
+        }
+      ],
+      "status": "partial"
+    },
+    "watch": {
+      "summary": "等待使用者設定選股規則。",
+      "tables": [],
+      "notes": [],
+      "sources": [],
+      "status": "missing"
+    }
+  }
+}
