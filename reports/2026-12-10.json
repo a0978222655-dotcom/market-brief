@@ -690,18 +690,208 @@
       "status": "partial"
     },
     "us": {
-      "summary": "指定美股完整收盤及漲跌排行尚待資料驗收。",
-      "tables": [],
+      "status": "ok",
+      "summary": "2026-12-09 美國正常交易時段收盤；13/13檔已取得，同一歷史收盤來源計算漲跌幅。",
+      "movers": {
+        "gainer": {
+          "symbol": "MU",
+          "name": "美光",
+          "date": "2026-12-09",
+          "close": "739.08",
+          "change": "+73.93",
+          "pct": "+11.11%",
+          "reason": "美光與美國晶片法案補助連動的兩年庫藏股限制於12/9屆滿，可動用先前擴大的約351.6億美元回購授權，市場預期資本回饋改善，帶動股價大幅反彈。",
+          "related": "2408 南亞科、2344 華邦電（記憶體製造）、8299 群聯、3260 威剛（儲存及模組）。回購是美光自身事件，台股主要是產業情緒連動。"
+        },
+        "loser": {
+          "symbol": "META",
+          "name": "Meta",
+          "date": "2026-12-09",
+          "close": "651.17",
+          "change": "-9.45",
+          "pct": "-1.43%",
+          "reason": "META收跌，市場面臨Fed升息與後續利率預期上修；當日亦有英國對WhatsApp限制其他AI助理的反壟斷調查消息。這些是可能的估值與監管壓力，目前未見足以確認單一主因的報導。",
+          "related": "2382 廣達、6669 緯穎、3231 緯創（AI伺服器產業觀察）；關聯為雲端資本支出題材，非該監管事件直接影響。"
+        }
+      },
+      "tables": [
+        {
+          "title": "13檔美股漲跌幅排序",
+          "columns": [
+            "代號",
+            "名稱",
+            "收盤（USD）",
+            "漲跌",
+            "漲跌幅"
+          ],
+          "rows": [
+            [
+              "MU",
+              "美光",
+              "739.08",
+              "+73.93",
+              "+11.11%"
+            ],
+            [
+              "SKHY",
+              "SK hynix",
+              "133.79",
+              "+6.04",
+              "+4.73%"
+            ],
+            [
+              "LITE",
+              "Lumentum",
+              "582.62",
+              "+25.40",
+              "+4.56%"
+            ],
+            [
+              "AMD",
+              "超微",
+              "437.85",
+              "+18.89",
+              "+4.51%"
+            ],
+            [
+              "SNDK",
+              "SanDisk",
+              "93.42",
+              "+3.82",
+              "+4.26%"
+            ],
+            [
+              "INTC",
+              "英特爾",
+              "57.55",
+              "+2.20",
+              "+3.97%"
+            ],
+            [
+              "NVDA",
+              "輝達",
+              "132.82",
+              "+2.96",
+              "+2.28%"
+            ],
+            [
+              "ANT",
+              "Anthropic",
+              "118.47",
+              "+1.67",
+              "+1.43%"
+            ],
+            [
+              "AVGO",
+              "博通",
+              "316.37",
+              "+4.33",
+              "+1.39%"
+            ],
+            [
+              "AAPL",
+              "蘋果",
+              "352.27",
+              "-1.78",
+              "-0.50%"
+            ],
+            [
+              "GOOGL",
+              "Alphabet",
+              "282.54",
+              "-2.01",
+              "-0.71%"
+            ],
+            [
+              "AMZN",
+              "亞馬遜",
+              "257.55",
+              "-1.88",
+              "-0.72%"
+            ],
+            [
+              "META",
+              "Meta",
+              "651.17",
+              "-9.45",
+              "-1.43%"
+            ]
+          ]
+        }
+      ],
       "notes": [
-        "不把部分樣本當成完整最大漲跌排名。ANT、SKHY 代號待確認。"
+        "使用 ChartExchange 歷史日線收盤欄位，不混用盤中、盤後報價；其他來源最終修訂或成交口徑可能略有差異。台股為產業關聯觀察，非投資推薦。"
       ],
       "sources": [
         {
-          "title": "Reuters",
-          "url": "https://www.reuters.com/business/wall-st-futures-drop-nvidia-warning-hawkish-fed-sap-sentiment-2026-12-10/"
+          "title": "美光回購限制到期",
+          "url": "https://finance.yahoo.com/markets/article/micron-stock-surges-8-as-lockup-for-stock-repurchases-expires-160651211.html"
+        },
+        {
+          "title": "META 當日收盤與事件",
+          "url": "https://alphatradernews.com/2026/12/09/stocks-up-tech-up-oil-down-gold-up-bonds-up-nyse-close-market-roundup-20261209/"
+        },
+        {
+          "title": "Reuters Fed 收盤",
+          "url": "https://www.reuters.com/business/us-stock-futures-edge-down-after-recovery-fed-focus-2026-12-09/"
+        },
+        {
+          "title": "美光與台股記憶體",
+          "url": "https://www.chinesedaily.com/article/detail-716281.html"
+        },
+        {
+          "title": "MU 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-mu/historical/"
+        },
+        {
+          "title": "ANT 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-ant/historical/"
+        },
+        {
+          "title": "SNDK 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-sndk/historical/"
+        },
+        {
+          "title": "NVDA 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-nvda/historical/"
+        },
+        {
+          "title": "LITE 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-lite/historical/"
+        },
+        {
+          "title": "META 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-meta/historical/"
+        },
+        {
+          "title": "INTC 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-intc/historical/"
+        },
+        {
+          "title": "GOOGL 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-googl/historical/"
+        },
+        {
+          "title": "AVGO 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-avgo/historical/"
+        },
+        {
+          "title": "AMZN 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-amzn/historical/"
+        },
+        {
+          "title": "AMD 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-amd/historical/"
+        },
+        {
+          "title": "AAPL 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-aapl/historical/"
+        },
+        {
+          "title": "SKHY 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-skhy/historical/"
         }
-      ],
-      "status": "missing"
+      ]
     },
     "themes": {
       "summary": "Fed 決策後美股震盪，標普與道瓊大致持平，那斯達克小幅上揚；台股前一日收跌。",
