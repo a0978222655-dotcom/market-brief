@@ -7,7 +7,7 @@ ROOT=pathlib.Path(__file__).resolve().parent
 REPORTS=ROOT/'reports'; REPORTS.mkdir(exist_ok=True)
 NOW=dt.datetime.now(ZoneInfo('Asia/Taipei')); DATE=NOW.date().isoformat()
 TW='https://www.twse.com.tw/rwd/zh'; OTC='https://www.tpex.org.tw/openapi/v1'; TA='https://openapi.taifex.com.tw/v1'
-US={'MU':'美光','SNDK':'SanDisk','NVDA':'NVIDIA','LITE':'Lumentum','META':'Meta','INTC':'Intel','GOOGL':'Alphabet','AVGO':'Broadcom','AMZN':'Amazon','AMD':'AMD','AAPL':'Apple'}
+US={'MU':'美光','ANT':'Anthropic','SKHY':'SK hynix','SNDK':'SanDisk','NVDA':'NVIDIA','LITE':'Lumentum','META':'Meta','INTC':'Intel','GOOGL':'Alphabet','AVGO':'Broadcom','AMZN':'Amazon','AMD':'AMD','AAPL':'Apple'}
 IDX={'^DJI':'道瓊','^IXIC':'NASDAQ','^GSPC':'S&P 500','^SOX':'費半','TSM':'台積電 ADR'}
 LINKS={'tw':'https://www.twse.com.tw/zh/trading/historical/mi-index.html','otc':'https://www.tpex.org.tw/openapi/','ta':'https://www.taifex.com.tw/cht/3/futDailyMarketReport','etf':'https://www.ezmoney.com.tw/ETF/Transaction/PCF','fed':'https://www.federalreserve.gov/newsevents/pressreleases.htm','bls':'https://www.bls.gov/bls/newsrels.htm'}
 def get(url,params=None):
@@ -150,7 +150,7 @@ def breadth(pair):
         allowed=attempt(listed_codes) or set();p=attempt(twstock,pair[0][1]) or {};v=[[i+1,c,n,fmt(vol/1000),signed(ch/(cl-ch)*100)+'%'] for i,(c,(n,cl,ch,vol)) in enumerate(sorted(((c,r) for c,r in p.items() if c in allowed and r[1]-r[2]>0),key=lambda x:-x[1][3])[:3])]
     return sec('上市收盤統計',[table('上市股票漲跌停',['交易日','漲停','跌停'],rows),table('上市成交量前三（排除金融公司，待調整為全普通股）',['名次','代號','名稱','張數','漲跌幅'],v)],['上櫃統計待實測；不以固定 ±10% 粗略判斷漲跌停。'],[('TWSE',LINKS['tw']),('TPEx',LINKS['otc'])],'partial' if rows or v else 'missing')
 def us(q):
-    rows=[[s,n,v[0],fmt(v[1]),signed(v[2]),signed(v[3])+'%'] for s,n in US.items() if (v:=q.get(s))];notes=['ANT、SKHY 代號待確認；APPL 修正 AAPL。','無付費 AI：新聞因果與台股供應鏈待人工核對。'];same={s:q[s] for s in US if s in q}
+    rows=[[s,n,v[0],fmt(v[1]),signed(v[2]),signed(v[3])+'%'] for s,n in US.items() if (v:=q.get(s))];notes=['ANT、SKHY 均採 Nasdaq 美股；APPL 修正為 AAPL。','無付費 AI：新聞因果與台股供應鏈待人工核對。'];same={s:q[s] for s in US if s in q}
     if same:
         latest=max(v[0] for v in same.values());same={s:v for s,v in same.items() if v[0]==latest};a=max(same,key=lambda s:same[s][3]);b=min(same,key=lambda s:same[s][3]);notes.append(f'已取得且同交易日 {latest} 的標的：最大漲跌幅排序首位 {a} {signed(same[a][3])}%；末位 {b} {signed(same[b][3])}%。')
     return sec('指定美股收盤資料',[table('美股',['代號','名稱','交易日','收盤','漲跌','漲跌幅'],rows)],notes,[('Yahoo Finance','https://finance.yahoo.com/')],'partial' if rows else 'missing')
