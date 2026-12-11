@@ -1,0 +1,72 @@
+name: Market Brief Pages
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '40 23 * * *'
+  workflow_dispatch:
+    inputs:
+      test_data:
+        description: 'Test public-source collection without publishing data'
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: market-brief-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate collector syntax
+        run: python -m py_compile generate_report.py
+      - name: Install dependencies for collection
+        if: ${{ vars.PUBLISH_MARKET_DATA == 'true' || (github.event_name == 'workflow_dispatch' && inputs.test_data) }}
+        run: pip install -r requirements.txt
+      - name: Collect market data
+        if: ${{ vars.PUBLISH_MARKET_DATA == 'true' || (github.event_name == 'workflow_dispatch' && inputs.test_data) }}
+        run: python generate_report.py
+      - name: Commit approved public reports
+        if: ${{ vars.PUBLISH_MARKET_DATA == 'true' }}
+        run: |
+          git config user.name 'market-brief-bot'
+          git config user.email 'market-brief-bot@users.noreply.github.com'
+          git add reports/
+          if ! git diff --cached --quiet; then
+            git commit -m "Update daily market brief"
+            git push
+          fi
+      - name: Prepare Pages site
+        run: |
+          mkdir -p _site/reports
+          cp index.html manifest.json sw.js icon.svg .nojekyll _site/
+          if [ "${PUBLISH}" = "true" ]; then
+            cp reports/*.json _site/reports/
+          else
+            printf '{"dates":[]}' > _site/reports/index.json
+          fi
+        env:
+          PUBLISH: ${{ vars.PUBLISH_MARKET_DATA }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
