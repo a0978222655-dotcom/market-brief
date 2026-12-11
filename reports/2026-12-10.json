@@ -330,8 +330,29 @@
     },
     "ranking": {
       "status": "partial",
-      "summary": "12/9 公開排行榜，已取得上櫃賣超前三及部分上市買超。",
+      "summary": "12/9 上櫃三大法人買賣超前三，排除金融股、ETF及債券。",
       "tables": [
+        {
+          "title": "上櫃買超前三（張）",
+          "columns": [
+            "股票",
+            "合計"
+          ],
+          "rows": [
+            [
+              "8069 元太",
+              "+3,029"
+            ],
+            [
+              "6274 台燿",
+              "+2,532"
+            ],
+            [
+              "6148 驊宏資",
+              "+1,079"
+            ]
+          ]
+        },
         {
           "title": "上櫃賣超前三（張）",
           "columns": [
@@ -355,12 +376,16 @@
         }
       ],
       "notes": [
-        "其餘榜單未完成原始報表核對。"
+        "上市合計榜尚未核對完成。"
       ],
       "sources": [
         {
           "title": "上櫃賣超日報",
           "url": "https://www.moneydj.com/KMDJ/news/newsviewer.aspx?a=944d3d48-b059-46ac-8485-586a95ffa6cf"
+        },
+        {
+          "title": "上櫃買超日報",
+          "url": "https://www.moneydj.com/KMDJ/news/newsviewer.aspx?a=d07db9d5-960b-4897-9e30-88bcbf552aa4"
         }
       ]
     },
