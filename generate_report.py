@@ -77,6 +77,27 @@ def yahoo_quotes():
             a,b=float(h.iloc[-2]),float(h.iloc[-1]);result[s]=(h.index[-1].date().isoformat(),b,b-a,(b/a-1)*100)
         except Exception as e:print('Yahoo',s,type(e).__name__,flush=True)
         time.sleep(.25)
+    # FRED republishes Nasdaq's actual SOX price index. Use only matching completed session.
+    def fred_sox():
+        import csv,io
+        start=(NOW.date()-dt.timedelta(days=15)).isoformat()
+        csvtext=get('https://fred.stlouisfed.org/graph/fredgraph.csv',{'id':'NASDAQSOX','cosd':start}).text
+        rows=[]
+        for row in csv.DictReader(io.StringIO(csvtext)):
+            try:
+                d=dt.date.fromisoformat(row.get('observation_date') or row['DATE']);v=num(row['NASDAQSOX'])
+                if d<NOW.astimezone(ZoneInfo('America/New_York')).date() or (d==NOW.astimezone(ZoneInfo('America/New_York')).date() and NOW.astimezone(ZoneInfo('America/New_York')).hour>=17):rows.append((d,v))
+            except (ValueError,KeyError):continue
+        rows.sort()
+        if len(rows)<2:raise ValueError('FRED lacks two closes')
+        d,v=rows[-1];prev=rows[-2][1]
+        anchor=max((result[s][0] for s in ['^DJI','^IXIC','^GSPC'] if s in result),default=None)
+        if not anchor or d.isoformat()!=anchor:raise ValueError('FRED date not matched to US latest session')
+        return d.isoformat(),v,v-prev,(v/prev-1)*100
+    if '^SOX' not in result or any(result.get(s,('',))[0]>result['^SOX'][0] for s in ['^DJI','^IXIC','^GSPC']):
+        result.pop('^SOX',None)
+        backup=attempt(fred_sox)
+        if backup:result['^SOX']=backup
     return result
 def twstock(x):
     t=findtable(x,['證券代號','收盤價','成交股數']);out={}
@@ -104,21 +125,61 @@ def market(pair,q):
                 a,b=vals;tbs.append(table('上市成交比較',['項目','最新 '+d,'前日 '+pair[1][0],'增減'],[['成交額（億元）',fmt(a[0]/1e8),fmt(b[0]/1e8),signed((a[0]-b[0])/1e8)],['成交量（張）',fmt(a[1]/1000),fmt(b[1]/1000),signed((a[1]-b[1])/1000)]]))
             except Exception:notes.append('市場成交總量欄位待驗證')
     notes.append('台指期 TX 日夜盤解析尚待官方欄位及交易日實測；不將結算價混作收盤價。')
-    return sec('公開收盤行情；各市場日期獨立。',[table('指數與個股',['名稱','代號','交易日','收盤','漲跌','漲跌幅'],rows),*tbs],notes,[('TWSE',LINKS['tw']),('Yahoo Finance','https://finance.yahoo.com/'),('TAIFEX',LINKS['ta'])], 'partial' if rows else 'missing')
+    return sec('公開收盤行情；各市場日期獨立。',[table('指數與個股',['名稱','代號','交易日','收盤','漲跌','漲跌幅'],rows),*tbs],notes,[('TWSE',LINKS['tw']),('Yahoo Finance','https://finance.yahoo.com/'),('FRED Nasdaq SOX','https://fred.stlouisfed.org/series/NASDAQSOX'),('TAIFEX',LINKS['ta'])], 'partial' if rows else 'missing')
+def company_codes(market):
+    url='https://openapi.twse.com.tw/v1/opendata/t187ap03_L' if market=='上市' else OTC+'/mopsfin_t187ap03_O'
+    out=set()
+    for r in records(url):
+        c=str(dictget(r,'公司代號')).strip()
+        industry=str(dictget(r,'產業別')).strip()
+        if re.fullmatch(r'[1-9]\d{3}',c) and industry not in ('17','金融保險業','金融業','證券期貨業','保險業') and not re.match(r'^(28\d\d|58\d\d|60\d\d)$',c):
+            out.add(c)
+    if len(out)<300:raise ValueError('company roster incomplete')
+    return out
+def listed_codes():return company_codes('上市')
+def exact_col(t,predicate):
+    indices=[i for i,f in enumerate(fields(t)) if predicate(f)]
+    if len(indices)!=1:raise ValueError('ambiguous official field')
+    return indices[0]
 def rank_tw(d,allowed):
-    x=twreport('/fund/T86',d,selectType='ALLBUT0999');t=findtable(x,['證券代號','三大法人買賣超股數']);out=[]
+    x=twreport('/fund/T86',d,selectType='ALLBUT0999');t=findtable(x,['證券代號','三大法人買賣超股數'])
+    fi=exact_col(t,lambda f:'外陸資' in f and '買賣超股數' in f and '不含' in f)
+    ti=exact_col(t,lambda f:'投信' in f and '買賣超股數' in f)
+    ai=col(t,'三大法人買賣超股數');out=[]
     for r in t['data']:
         c=str(r[col(t,'證券代號')]).strip()
-        if c in allowed:out.append((c,r[col(t,'證券名稱')],num(r[col(t,'三大法人買賣超股數')])/1000))
+        if c in allowed:out.append((c,r[col(t,'證券名稱')],num(r[ai]),num(r[fi]),num(r[ti])))
+    if len(out)<300:raise ValueError('listed detail incomplete')
     return out
-def listed_codes():
-    data=records('https://openapi.twse.com.tw/v1/opendata/t187ap03_L');return {str(dictget(r,'公司代號')) for r in data if str(dictget(r,'產業別')).strip()!='17'}
+def rank_otc(d,allowed):
+    date=dt.date.fromisoformat(d);roc=f'{date.year-1911}/{date.month:02d}/{date.day:02d}'
+    url='https://www.tpex.org.tw/web/stock/3insti/daily_trade/3itrade_hedge_result.php'
+    x=get(url,{'l':'zh-tw','o':'json','se':'EW','t':'D','d':roc}).json()
+    actual=x.get('reportDate') or x.get('date') or x.get('title') or x.get('reportTitle')
+    if not actual or dateparse(actual)!=d:raise ValueError('OTC date not verified')
+    rows=x.get('aaData') or [];out=[]
+    for r in rows:
+        if len(r)!=24:raise ValueError('OTC column count changed')
+        c=str(r[0]).strip()
+        if c not in allowed:continue
+        f,t,deal,total=map(num,[r[4],r[13],r[22],r[23]])
+        if abs(f+t+deal-total)>1:raise ValueError('OTC share arithmetic mismatch')
+        out.append((c,r[1],total,f,t))
+    if len(out)<300:raise ValueError('OTC detail incomplete')
+    return out
 def ranking(pair):
     if not pair:return sec('無上市交易日',status='missing')
-    d=pair[0][0];rows=attempt(rank_tw,d,attempt(listed_codes) or set()) or [];out=[]
-    for title,items in [('上市買超',sorted((r for r in rows if r[2]>0),key=lambda r:-r[2])[:3]),('上市賣超',sorted((r for r in rows if r[2]<0),key=lambda r:r[2])[:3])]:
-        out += [[title,i+1,c,n,signed(v)] for i,(c,n,v) in enumerate(items)]
-    return sec(d+' 法人股數排行',[table('三大法人合計',['分類','名次','代號','名稱','淨買賣超（張）'],out)],['依上市公司名錄排除金融保險；上櫃明細待實測，未列為零。'],[('TWSE T86','https://www.twse.com.tw/zh/trading/foreign/t86.html'),('TPEx',LINKS['otc'])], 'partial' if out else 'missing')
+    d=pair[0][0];tables=[];notes=[]
+    for m,fn in [('上市',rank_tw),('上櫃',rank_otc)]:
+        allowed=attempt(company_codes,m)
+        rows=(attempt(fn,d,allowed) or []) if allowed else []
+        if not rows:notes.append(m+'原始資料讀取失敗，未以其他日期取代');continue
+        for i,g in enumerate(['三大法人合計','外資','投信'],2):
+            for direction in ['買超','賣超']:
+                top=sorted((r for r in rows if (r[i]>0 if direction=='買超' else r[i]<0)),key=lambda r:(-r[i] if direction=='買超' else r[i],r[0]))[:3]
+                t=table(m+direction+'前三',['名次','股票','淨買賣超（張）'],[[n+1,c+' '+name,f'{r[i]/1000:+,.3f}'.rstrip('0').rstrip('.')] for n,r in enumerate(top) for c,name in [r[:2]]]);t['group']=g;tables.append(t)
+    complete=len(tables)==12 and all(len(t['rows'])==3 for t in tables)
+    return sec(d+' 法人個股淨買賣超；外資不含外資自營商，1張=1000股。',tables,notes,[('TWSE T86','https://www.twse.com.tw/zh/trading/foreign/t86.html'),('TPEx 法人日報','https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/detail/day.html')],'ok' if complete else 'partial' if tables else 'missing')
 def institution(pair):
     if not pair:return sec('無上市交易日',status='missing')
     d=pair[0][0]
