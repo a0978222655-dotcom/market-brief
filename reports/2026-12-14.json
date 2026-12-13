@@ -1,0 +1,1090 @@
+{
+  "date": "2026-12-14",
+  "generated_at": "2026-12-13T23:41:01Z",
+  "sections": {
+    "market": {
+      "summary": "週末休市，沿用12/11最近交易日既有資料。12/11 台美股收盤；台指期日盤以最後成交價、非結算價呈現。",
+      "tables": [
+        {
+          "title": "指數與個股",
+          "columns": [
+            "名稱",
+            "交易日",
+            "收盤",
+            "漲跌",
+            "漲跌幅"
+          ],
+          "rows": [
+            [
+              "DJI",
+              "2026-12-11",
+              "48,993.88",
+              "-154.71",
+              "-0.31%"
+            ],
+            [
+              "NASDAQ",
+              "2026-12-11",
+              "23,587.96",
+              "+253.62",
+              "+1.09%"
+            ],
+            [
+              "S&P 500",
+              "2026-12-11",
+              "7,066.17",
+              "+19.60",
+              "+0.28%"
+            ],
+            [
+              "SOX",
+              "2026-12-11",
+              "9,167.84",
+              "+372.93",
+              "+4.24%"
+            ],
+            [
+              "TSM ADR",
+              "2026-12-11",
+              "330.77",
+              "+6.51",
+              "+2.01%"
+            ],
+            [
+              "台指期日盤",
+              "2026-12-11",
+              "36,554",
+              "-2,414",
+              "-6.19%"
+            ],
+            [
+              "台指期夜盤",
+              "12/11晚間至12/12清晨",
+              "37,301",
+              "+779",
+              "+2.13%"
+            ],
+            [
+              "加權",
+              "2026-12-11",
+              "36,814.39",
+              "-2,065.73",
+              "-5.31%"
+            ],
+            [
+              "台積電",
+              "2026-12-11",
+              "2,010",
+              "-100",
+              "-4.74%"
+            ]
+          ]
+        },
+        {
+          "title": "成交值（億元）",
+          "columns": [
+            "日期",
+            "金額",
+            "較前日"
+          ],
+          "rows": [
+            [
+              "2026-12-11",
+              "6,196.79",
+              "+133.04"
+            ]
+          ]
+        },
+        {
+          "title": "上市成交量（股）",
+          "columns": [
+            "交易日",
+            "成交股數",
+            "較前日"
+          ],
+          "rows": [
+            [
+              "2026-12-11",
+              "11,750,564,814",
+              "+3,734,194,906"
+            ],
+            [
+              "2026-12-10",
+              "8,016,369,908",
+              "—"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "沿用12/12晨報，非12/14新收盤；未重新逐筆驗證。",
+        "夜盤依期交所行情轉載，參考價36,522；與日盤最後成交價36,554相比上漲747點。",
+        "上市成交額與股數採TWSE FMTQIK相同口徑，更新取代先前第三方成交額。",
+        "費半使用Tallac EOD，Reuters確認約+4.2%。"
+      ],
+      "sources": [
+        {
+          "title": "AP 美股收盤",
+          "url": "https://apnews.com/article/33be69a04075b597a0b49321d8698ea1"
+        },
+        {
+          "title": "Reuters",
+          "url": "https://www.reuters.com/business/us-stock-futures-inch-lower-after-ai-rate-hike-bets-drive-selloff-2026-12-11/"
+        },
+        {
+          "title": "SOX EOD",
+          "url": "https://tallacoptions.com/Data/EOD/SOX"
+        },
+        {
+          "title": "TSM 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nyse-tsm/historical"
+        },
+        {
+          "title": "新光證券",
+          "url": "https://www.skis.com.tw/Report/market/台股盤後整理_20261211.html"
+        },
+        {
+          "title": "玉山證券",
+          "url": "https://www.esunsec.com.tw/article/post?postid=487A436A6A484BA4BFA803E6AA1552EB"
+        },
+        {
+          "title": "台指期日盤",
+          "url": "https://money.udn.com/money/story/11112/9934402"
+        },
+        {
+          "title": "證交所每日市場成交資訊（12/10、12/11）",
+          "url": "https://www.twse.com.tw/en/exchangeReport/FMTQIK?response=html"
+        },
+        {
+          "title": "夜盤發布時間",
+          "url": "https://life.tw/taiex-night"
+        },
+        {
+          "title": "期交所夜盤行情轉載（12/12 05:09）",
+          "url": "https://money.udn.com/money/story/11112/9935540?from=edn_previous_story"
+        }
+      ],
+      "status": "partial"
+    },
+    "etf": {
+      "summary": "週末休市，沿用12/11最近交易日既有資料。12/11 與12/10逐股持股快照差額；非實際成交。",
+      "tables": [
+        {
+          "title": "00981A 持股異動",
+          "columns": [
+            "基金",
+            "異動",
+            "股票",
+            "張數"
+          ],
+          "rows": [
+            [
+              "00981A",
+              "減碼",
+              "2454 聯發科",
+              "-339"
+            ]
+          ]
+        },
+        {
+          "title": "00403A 持股異動",
+          "columns": [
+            "基金",
+            "異動",
+            "股票",
+            "張數"
+          ],
+          "rows": [
+            [
+              "00403A",
+              "加碼",
+              "3653 健策",
+              "+30"
+            ],
+            [
+              "00403A",
+              "減碼",
+              "2059 川湖",
+              "-30"
+            ],
+            [
+              "00403A",
+              "減碼",
+              "2368 金像電",
+              "-76"
+            ],
+            [
+              "00403A",
+              "減碼",
+              "3665 貿聯-KY",
+              "-419"
+            ],
+            [
+              "00403A",
+              "減碼",
+              "8046 南電",
+              "-210"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "沿用12/12晨報，非12/14新收盤；未重新逐筆驗證。",
+        "依第三方同日逐股快照：00981A 新增加碼出清均無，00403A 新增出清均無。其他彙整站出現不同結果，尚未用投信原始檔確認，故標為部分查核。"
+      ],
+      "sources": [
+        {
+          "title": "00981A 快照",
+          "url": "https://zdsetf.com/etf/00981A?on=2026-12-11"
+        },
+        {
+          "title": "00403A 快照",
+          "url": "https://zdsetf.com/etf/00403A?on=2026-12-11"
+        },
+        {
+          "title": "統一投信",
+          "url": "https://www.ezmoney.com.tw/"
+        }
+      ],
+      "status": "partial"
+    },
+    "institution": {
+      "summary": "週末休市，沿用12/11最近交易日既有資料。12/11 上市及上櫃股票口徑法人買賣超，單位億元。",
+      "tables": [
+        {
+          "title": "三大法人",
+          "columns": [
+            "法人",
+            "上市",
+            "上櫃",
+            "兩市合計"
+          ],
+          "rows": [
+            [
+              "外資",
+              "-501.88",
+              "-2.45",
+              "-504.33"
+            ],
+            [
+              "投信",
+              "-97.52",
+              "+5.89",
+              "-91.63"
+            ],
+            [
+              "自營商",
+              "-108.50",
+              "-13.34",
+              "-121.84"
+            ],
+            [
+              "合計",
+              "-707.90",
+              "-9.91",
+              "-717.81"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "沿用12/12晨報，非12/14新收盤；未重新逐筆驗證。",
+        "上櫃採櫃買中心股票統計轉載；合計為上市公布億元值加上上櫃原始元值後四捨五入，可能有尾差。"
+      ],
+      "sources": [
+        {
+          "title": "新光證券",
+          "url": "https://www.skis.com.tw/Report/market/台股盤後整理_20261211.html"
+        },
+        {
+          "title": "上市官方統計轉載",
+          "url": "https://toalpha.tw/market/institutional"
+        },
+        {
+          "title": "上櫃比較來源",
+          "url": "https://money-link.com.tw/TWStock/TWStockMarket.aspx?optionType=2"
+        },
+        {
+          "title": "上櫃股票三大法人原始金額轉載",
+          "url": "https://chbfund.moneydj.com/z/zf/zfz/zfzNStkCHB1_C9A609C1-C4F7-4BAF-ABFD-E312CFA302D3.djhtm"
+        }
+      ],
+      "status": "ok"
+    },
+    "margin": {
+      "summary": "週末休市，沿用12/11最近交易日既有資料。12/11上市櫃融資金額與日變化，億元。",
+      "tables": [
+        {
+          "title": "融資餘額",
+          "columns": [
+            "市場",
+            "餘額",
+            "日增減"
+          ],
+          "rows": [
+            [
+              "上市",
+              "4,238.24",
+              "-95.79"
+            ],
+            [
+              "上櫃",
+              "1,316.58",
+              "-26.20"
+            ],
+            [
+              "合計",
+              "5,554.82",
+              "-121.99"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "沿用12/12晨報，非12/14新收盤；未重新逐筆驗證。",
+        "兩市加總採來源公布至億元小數兩位。"
+      ],
+      "sources": [
+        {
+          "title": "富聯網信用交易",
+          "url": "https://money-link.com.tw/TWStock/TWStockMarket.aspx?optionType=2"
+        }
+      ],
+      "status": "ok"
+    },
+    "ranking": {
+      "summary": "週末休市，沿用12/11最近交易日既有資料。12/11 三大法人合計、外資、投信，上市及上櫃各買賣超前三，共36筆，排除ETF、金融股及債券。",
+      "tables": [
+        {
+          "title": "上市買超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [
+            [
+              1,
+              "2355 敬鵬",
+              "+4,631"
+            ],
+            [
+              2,
+              "2344 華邦電",
+              "+3,431"
+            ],
+            [
+              3,
+              "2618 長榮航",
+              "+2,904"
+            ]
+          ],
+          "group": "三大法人合計"
+        },
+        {
+          "title": "上市買超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [
+            [
+              1,
+              "2618 長榮航",
+              "+19,781"
+            ],
+            [
+              2,
+              "6505 台塑化",
+              "+9,012"
+            ],
+            [
+              3,
+              "1301 台塑",
+              "+8,186"
+            ]
+          ],
+          "group": "外資"
+        },
+        {
+          "title": "上市買超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [
+            [
+              1,
+              "2313 華通",
+              "+4,272"
+            ],
+            [
+              2,
+              "2316 楠梓電",
+              "+2,330"
+            ],
+            [
+              3,
+              "4938 和碩",
+              "+2,095"
+            ]
+          ],
+          "group": "投信"
+        },
+        {
+          "group": "三大法人合計",
+          "title": "上市賣超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [
+            [
+              1,
+              "3481 群創",
+              "-19,831.160"
+            ],
+            [
+              2,
+              "1303 南亞",
+              "-15,102.827"
+            ],
+            [
+              3,
+              "1101 台泥",
+              "-14,153.984"
+            ]
+          ]
+        },
+        {
+          "group": "三大法人合計",
+          "title": "上櫃買超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [
+            [
+              1,
+              "6221 晉泰",
+              "+1,820"
+            ],
+            [
+              2,
+              "8069 元太",
+              "+1,580"
+            ],
+            [
+              3,
+              "6147 頎邦",
+              "+1,311"
+            ]
+          ]
+        },
+        {
+          "group": "三大法人合計",
+          "title": "上櫃賣超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [
+            [
+              1,
+              "6182 合晶",
+              "-4,006"
+            ],
+            [
+              2,
+              "6163 華電網",
+              "-1,540"
+            ],
+            [
+              3,
+              "5314 世紀*",
+              "-1,377"
+            ]
+          ]
+        },
+        {
+          "group": "外資",
+          "title": "上市賣超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [
+            [
+              1,
+              "1101 台泥",
+              "-14,997"
+            ],
+            [
+              2,
+              "3481 群創",
+              "-13,564"
+            ],
+            [
+              3,
+              "2327 國巨*",
+              "-9,379"
+            ]
+          ]
+        },
+        {
+          "group": "外資",
+          "title": "上櫃買超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [
+            [
+              1,
+              "1815 富喬",
+              "+1,936"
+            ],
+            [
+              2,
+              "6221 晉泰",
+              "+1,783"
+            ],
+            [
+              3,
+              "8069 元太",
+              "+1,141"
+            ]
+          ]
+        },
+        {
+          "group": "外資",
+          "title": "上櫃賣超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [
+            [
+              1,
+              "6182 合晶",
+              "-4,098"
+            ],
+            [
+              2,
+              "6163 華電網",
+              "-1,522"
+            ],
+            [
+              3,
+              "5314 世紀*",
+              "-1,315"
+            ]
+          ]
+        },
+        {
+          "group": "投信",
+          "title": "上市賣超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [
+            [
+              1,
+              "2618 長榮航",
+              "-17,381"
+            ],
+            [
+              2,
+              "1301 台塑",
+              "-15,024"
+            ],
+            [
+              3,
+              "6505 台塑化",
+              "-13,573"
+            ]
+          ]
+        },
+        {
+          "group": "投信",
+          "title": "上櫃買超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [
+            [
+              1,
+              "6147 頎邦",
+              "+3,004"
+            ],
+            [
+              2,
+              "3105 穩懋",
+              "+1,074"
+            ],
+            [
+              3,
+              "8069 元太",
+              "+901"
+            ]
+          ]
+        },
+        {
+          "group": "投信",
+          "title": "上櫃賣超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [
+            [
+              1,
+              "3293 鈊象",
+              "-907"
+            ],
+            [
+              2,
+              "3529 力旺",
+              "-175"
+            ],
+            [
+              3,
+              "3264 欣銓",
+              "-56"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "沿用12/12晨報，非12/14新收盤；未重新逐筆驗證。",
+        "來源公布整張與股數換算可能有小數差。"
+      ],
+      "sources": [
+        {
+          "title": "三大法人上市買超",
+          "url": "https://moneylink.com.tw/RealtimeNews/NewsContent.aspx?PU=1002&SN=6389207001"
+        },
+        {
+          "title": "外資買超",
+          "url": "https://money-link.com.tw/TWStock/TWStockRanking.aspx?mainOptionType=2&optionType=2"
+        },
+        {
+          "title": "投信買超",
+          "url": "https://www.moneylink.com.tw/TWStock/TWStockRanking.aspx?mainOptionType=5&optionType=2"
+        },
+        {
+          "title": "上市三大法人賣超",
+          "url": "https://ww2.money-link.com.tw/RealTimeNews/NewsContent.aspx?PU=1002&SN=6389208001"
+        },
+        {
+          "title": "上市合計股數",
+          "url": "https://valuelab.tw/stocks?order=net-sell&view=list"
+        },
+        {
+          "title": "上櫃合計買超",
+          "url": "https://chbfund.moneydj.com/z/zf/zfz/zfzNStkCHB1_F2B3C461-C250-462D-8BA6-863547FC48D2.djhtm"
+        },
+        {
+          "title": "上櫃合計賣超",
+          "url": "https://chbfund.moneydj.com/z/zf/zfz/zfzNStkCHB1_54B5C652-71B0-46A4-A2E1-2AA5B966B3D4.djhtm"
+        },
+        {
+          "title": "外資上市賣超",
+          "url": "https://pocket-accounts.cmoney.tw/forum/stock/rank/foreign-investor-sell?market=listed&period=day"
+        },
+        {
+          "title": "上櫃外資買超",
+          "url": "https://www.moneylink.com.tw/TWStock/TWStockRanking.aspx?downOptionType=3&mainOptionType=2&optionType=2"
+        },
+        {
+          "title": "上櫃外資賣超",
+          "url": "https://www.moneylink.com.tw/TWStock/TWStockRanking.aspx?downOptionType=4&mainOptionType=2&optionType=2"
+        },
+        {
+          "title": "上市投信賣超",
+          "url": "https://news.taiwannet.com.tw/news/231713/12-11%E6%B3%95%E4%BA%BA%E8%B2%B7%E8%B6%85-%E8%B3%A3%E8%B6%85-%E5%89%8D20%E5%90%8D%E5%8F%8A%E7%9B%A4%E5%BE%8C%E8%A7%A3%E6%9E%90%EF%BC%9A%E5%8F%B0%E8%82%A1%E9%87%8D%E6%8C%AB%E9%80%BE2-000%E9%BB%9E-%E5%A4%96%E8%B3%87%E5%A4%A7%E8%B3%A3-%E4%B8%89%E5%A4%A7%E6%B3%95%E4%BA%BA%E5%90%88%E8%A8%88%E8%B3%A3%E8%B6%85707-90%E5%84%84%E5%85%83.html?categoryId=Industry"
+        },
+        {
+          "title": "上櫃投信獨立買賣超排行（12/11）",
+          "url": "https://www.1458.com.tw/listingD00991A.html"
+        }
+      ],
+      "status": "ok"
+    },
+    "breadth": {
+      "summary": "週末休市，沿用12/11最近交易日既有資料。普通股收盤漲跌停，與12/10比較。",
+      "tables": [
+        {
+          "title": "漲跌停家數",
+          "columns": [
+            "市場",
+            "漲停",
+            "跌停",
+            "漲停較前日",
+            "跌停較前日"
+          ],
+          "rows": [
+            [
+              "上市",
+              4,
+              75,
+              "-18",
+              "+75"
+            ],
+            [
+              "上櫃",
+              7,
+              63,
+              "-27",
+              "+63"
+            ],
+            [
+              "合計",
+              11,
+              138,
+              "-45",
+              "+138"
+            ]
+          ]
+        },
+        {
+          "title": "上市普通股成交量前三（含金融，不含ETF）",
+          "columns": [
+            "股票",
+            "成交量",
+            "漲跌幅"
+          ],
+          "rows": [
+            [
+              "1802 台玻",
+              "186,584",
+              "-7.28%"
+            ],
+            [
+              "2891 中信金",
+              "94,987",
+              "-5.47%"
+            ],
+            [
+              "2409 友達",
+              "81,711",
+              "-5.82%"
+            ]
+          ]
+        },
+        {
+          "title": "上櫃普通股成交量前三（不含ETF）",
+          "columns": [
+            "股票",
+            "成交量",
+            "漲跌幅"
+          ],
+          "rows": [
+            [
+              "6140 訊達",
+              "31,003",
+              "-4.01%"
+            ],
+            [
+              "1815 富喬",
+              "29,971",
+              "-7.96%"
+            ],
+            [
+              "6147 頎邦",
+              "21,374",
+              "-9.29%"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "沿用12/12晨報，非12/14新收盤；未重新逐筆驗證。",
+        "成交量以GO搜快報轉載收盤資料，普通股含金融、不含ETF；與僅計一般交易的來源可能有口徑差。"
+      ],
+      "sources": [
+        {
+          "title": "12/11 普通股廣度",
+          "url": "https://breadthdaily.com/tw/"
+        },
+        {
+          "title": "12/10 普通股廣度",
+          "url": "https://breadthdaily.com/tw/2026/12/10/"
+        },
+        {
+          "title": "上市成交量",
+          "url": "https://0800945.com/stock/rank.php?by=volume"
+        },
+        {
+          "title": "上櫃成交量",
+          "url": "https://0800945.com/stock/rank.php?by=volume&market=otc"
+        }
+      ],
+      "status": "partial"
+    },
+    "us": {
+      "summary": "12/11既有11檔美股資料；ANT與SKHY標的及交易所未確認，不能宣稱13檔完整排名。",
+      "tables": [
+        {
+          "title": "既有11檔美股收盤（待重新核對）",
+          "columns": [
+            "代號",
+            "名稱",
+            "收盤（USD）",
+            "漲跌",
+            "漲跌幅"
+          ],
+          "rows": [
+            [
+              "AVGO",
+              "博通",
+              "350.45",
+              "+27.79",
+              "+8.61%"
+            ],
+            [
+              "MU",
+              "美光",
+              "756.70",
+              "+46.93",
+              "+6.61%"
+            ],
+            [
+              "META",
+              "Meta",
+              "687.21",
+              "+37.87",
+              "+5.83%"
+            ],
+            [
+              "LITE",
+              "Lumentum",
+              "575.05",
+              "+22.45",
+              "+4.06%"
+            ],
+            [
+              "AMD",
+              "超微",
+              "420.17",
+              "+12.72",
+              "+3.12%"
+            ],
+            [
+              "INTC",
+              "英特爾",
+              "54.63",
+              "+1.35",
+              "+2.53%"
+            ],
+            [
+              "NVDA",
+              "輝達",
+              "127.40",
+              "+1.83",
+              "+1.46%"
+            ],
+            [
+              "AMZN",
+              "亞馬遜",
+              "252.27",
+              "+2.38",
+              "+0.95%"
+            ],
+            [
+              "SNDK",
+              "SanDisk",
+              "85.59",
+              "+0.16",
+              "+0.19%"
+            ],
+            [
+              "AAPL",
+              "蘋果",
+              "338.50",
+              "-2.93",
+              "-0.86%"
+            ],
+            [
+              "GOOGL",
+              "Alphabet",
+              "268.81",
+              "-3.17",
+              "-1.17%"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "ANT與SKHY暫不列入排序；待確認標的及交易所。其餘價格沿用前報，未重新逐筆驗證。"
+      ],
+      "sources": [
+        {
+          "title": "Reuters市場分析",
+          "url": "https://www.reuters.com/business/us-stock-futures-inch-lower-after-ai-rate-hike-bets-drive-selloff-2026-12-11/"
+        },
+        {
+          "title": "博通財測",
+          "url": "https://www.reuters.com/business/wall-st-futures-drop-nvidia-warning-hawkish-fed-sap-sentiment-2026-12-10/"
+        },
+        {
+          "title": "市場同期評論",
+          "url": "https://www.wsj.com/business/tech-media-telecom-roundup-market-talk-25a7b474"
+        },
+        {
+          "title": "MU 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-mu/historical/"
+        },
+        {
+          "title": "SNDK 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-sndk/historical/"
+        },
+        {
+          "title": "NVDA 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-nvda/historical/"
+        },
+        {
+          "title": "LITE 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-lite/historical/"
+        },
+        {
+          "title": "META 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-meta/historical/"
+        },
+        {
+          "title": "INTC 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-intc/historical/"
+        },
+        {
+          "title": "GOOGL 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-googl/historical/"
+        },
+        {
+          "title": "AVGO 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-avgo/historical/"
+        },
+        {
+          "title": "AMZN 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-amzn/historical/"
+        },
+        {
+          "title": "AMD 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-amd/historical/"
+        },
+        {
+          "title": "AAPL 歷史收盤",
+          "url": "https://chartexchange.com/symbol/nasdaq-aapl/historical/"
+        }
+      ],
+      "status": "partial",
+      "movers": {
+        "gainer": {
+          "symbol": "AVGO",
+          "name": "博通",
+          "date": "2026-12-11",
+          "close": "350.45",
+          "change": "+27.79",
+          "pct": "+8.61%",
+          "reason": "依既有11檔資料暫列第一，並非完整13檔排名。半導體反彈與油價下跌為同期市場背景。",
+          "related": "2330 台積電、2345 智邦；3443 創意、3661 世芯-KY 為ASIC相關題材，非皆直接供應商。"
+        },
+        "loser": {
+          "symbol": "GOOGL",
+          "name": "Alphabet",
+          "date": "2026-12-11",
+          "close": "268.81",
+          "change": "-3.17",
+          "pct": "-1.17%",
+          "reason": "依既有11檔資料暫列末位，並非完整13檔排名；未確認單一跌幅原因。",
+          "related": "2330 台積電、2345 智邦、6669 緯穎（雲端及AI基礎建設產業關聯）。"
+        }
+      }
+    },
+    "themes": {
+      "status": "ok",
+      "summary": "12/14週一盤前：上週五科技股反彈，本週關注AI財報、通膨及期貨結算。",
+      "tables": [
+        {
+          "title": "本週事件（美國日期）",
+          "columns": [
+            "日期",
+            "事件",
+            "觀察"
+          ],
+          "rows": [
+            [
+              "12/14",
+              "甲骨文財報（媒體預告）",
+              "雲端營收、AI資本支出及融資"
+            ],
+            [
+              "12/15",
+              "PPI（媒體預告）",
+              "批發通膨與利率預期"
+            ],
+            [
+              "12/16",
+              "零售銷售（媒體預告）；台指期結算（台灣日期）",
+              "消費需求及結算波動"
+            ],
+            [
+              "12/17",
+              "美光財報（媒體預告）；美國商務部長國會作證",
+              "記憶體價格、出口管制"
+            ],
+            [
+              "12/18",
+              "美股衍生品季度到期",
+              "留意成交量與波動"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "財報日期依12/13媒體預告，尚未核對公司IR；上週FOMC為12/8–9，本週無例行利率決議。"
+      ],
+      "sources": [
+        {
+          "title": "鉅亨網12/13本週展望",
+          "url": "https://anuenews.cnyes.com/news/id/6690956"
+        },
+        {
+          "title": "經濟日報12/12國際要聞",
+          "url": "https://money.udn.com/money/story/123398/9936351"
+        },
+        {
+          "title": "Fed會議日曆",
+          "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+        },
+        {
+          "title": "BLS發布日曆",
+          "url": "https://www.bls.gov/schedule/2026/12_sched.htm"
+        },
+        {
+          "title": "本週經濟日程",
+          "url": "https://www.kiplinger.com/investing/economy/this-weeks-economic-calendar"
+        }
+      ]
+    },
+    "watch": {
+      "summary": "等待使用者設定選股規則。",
+      "tables": [],
+      "notes": [],
+      "sources": [],
+      "status": "missing"
+    }
+  }
+}
