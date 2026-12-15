@@ -47,19 +47,19 @@ jobs:
             echo 'Checking availability of exchange reports before enabling writes'
             python - <<'PY'
           import generate_report as g
-          import requests
+          import requests,re
           def verify_holdings():
               ses=requests.Session()
-              page=ses.get(g.LINKS['etf'],timeout=25).content.decode('utf8')
-              at=page.find("GetPCF")
-              print("field names",page[at-530:at])
+              page=ses.get(g.LINKS['etf'],timeout=20).content.decode('utf8')
+              print('form', [s.strip()[:155] for s in page.splitlines() if 'specificDate' in s or 'id="ED"' in s or 'PCF(' in s][:14])
               now=g.NOW.date()
               date=f'{now.year-1911}/{now.month:02d}/{now.day:02d}'
-              rr=ses.post('https://www.ezmoney.com.tw/ETF/Transaction/GetPCF',json={'fundCode':'49YTW','date':date},headers={'Referer':g.LINKS['etf']},timeout=25)
+              rr=ses.post('https://www.ezmoney.com.tw/ETF/Transaction/GetPCF',json={'fundCode':'49YTW','date':date,'specificDate':True},headers={'Referer':g.LINKS['etf'],'X-Requested-With':'XMLHttpRequest'},timeout=20)
+              print('response',rr.status_code,rr.url,rr.headers.get('Content-Type'),re.findall('<title>(.*?)</title>',rr.content.decode('utf8','replace'))[:1])
               js=rr.json()
               print('keys',list(js)[:25])
               for k,v in js.items():
-                  if isinstance(v,list) and v:print("portfolio",k,len(v),str(v[0])[:560],str(v[-1])[:340])
+                  if isinstance(v,list) and v:print("portfolio",k,len(v),str(v[0])[:480],str(v[-1])[:320])
                   elif isinstance(v,dict):print('object',k,list(v.keys())[:10])
           g.attempt(verify_holdings)
           PY
