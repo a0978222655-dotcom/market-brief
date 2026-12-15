@@ -36,3 +36,23 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(g.volumes('vol',50,100)[3:],['-50.00','-50.00%'])
         self.assertEqual(g.volumes('vol',50,0)[4],'—')
 
+    def test_two_fund_dates(self):
+        self.assertEqual(g.dateparse('/Date(1797177600000)/'),'2026-12-14')
+        self.assertEqual(g.dateparse('2026-12-14T00:00:00'),'2026-12-14')
+    def test_complete_market_does_not_drop_tsm(self):
+        original=g.market_full([],{'TSM':[('2026-12-11',100,25),('2026-12-14',99,20)]},'2026-12-14',([],[]))
+        new=g.market_full([],{'^IXIC':[('2026-12-11',200,23),('2026-12-14',198,28)]},'2026-12-14',([],[]))
+        report=g.merge(original,new,'market')
+        self.assertEqual([r[0] for r in report['tables'][0]['rows']],['NASDAQ','TSM ADR'])
+        self.assertEqual(report['status'],'partial')
+    def test_watchlist_requires_both_boards(self):
+        rows=[[1,'A','1,000'],[2,'B','900'],[3,'C','700']]
+        t=dict(g.table('上市買超前三',['名次','股票','張數'],rows),group='三大法人合計')
+        r=g.sec('rank',[t])
+        self.assertIsNone(g.watchlist(r,'2026-12-14'))
+        otc=copy.deepcopy(t);otc['title']='上櫃買超前三'
+        otc['rows']=[[1,'D','1,200'],[2,'E','400'],[3,'F','300']]
+        r['tables'].append(otc)
+        watch=g.watchlist(r,'2026-12-14')['tables'][0]['rows']
+        self.assertEqual([row[1] for row in watch],['D','A','B','C','E'])
+

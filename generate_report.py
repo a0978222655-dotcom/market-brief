@@ -100,7 +100,7 @@ def rank_tw(d,allowed):
     ai=col(t,'三大法人買賣超股數');out=[]
     for r in t['data']:
         c=str(r[col(t,'證券代號')]).strip()
-        if c in allowed:out.append((c,r[col(t,'證券名稱')],num(r[ai]),num(r[fi]),num(r[ti])))
+        if c in allowed:out.append((c,str(r[col(t,'證券名稱')]).strip(),num(r[ai]),num(r[fi]),num(r[ti])))
     if len(out)<300:raise ValueError('listed detail incomplete')
     return out
 def ranking(pair):
@@ -124,7 +124,7 @@ def institution(pair):
         if x.get('stat')!='OK' or dateparse(x.get('date',x.get('title','')))!=d:raise ValueError('date mismatch')
         t=findtable(x,['買賣差額']);rows={str(r[0]):num(r[col(t,'買賣差額')]) for r in t['data']};f=next(v for k,v in rows.items() if '外資及陸資' in k and '不含' in k);tr=next(v for k,v in rows.items() if '投信' in k);dealer=sum(v for k,v in rows.items() if '自營商' in k and '外資' not in k);total=next(v for k,v in rows.items() if '合計' in k)
         if abs(f+tr+dealer-total)>1:raise ValueError('sum mismatch')
-        return [[k,fmt(v/1e8),'待取得','待取得',v] for k,v in [('外資',f),('投信',tr),('自營商',dealer),('合計',total)]]
+        return [[k,signed(v/1e8),'待取得','待取得',v] for k,v in [('外資',f),('投信',tr),('自營商',dealer),('合計',total)]]
     rows=attempt(fetch) or []
     return sec(d+' 法人買賣金額',[table('億元',['法人','上市','上櫃','合計'],rows)],[],[('TWSE BFI82U','https://www.twse.com.tw/fund/BFI82U?response=html'),('TPEx','https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/summary/day.html')], 'partial' if rows else 'missing')
 def margin(pair):
@@ -176,7 +176,7 @@ def roster(m):
 def company_codes(m):
     return {c for c,cat in roster(m).items() if cat not in ('17','金融保險業','金融業','證券期貨業','保險業') and not re.search('金融|保險|證券|期貨|銀行',cat)}
 
-def rank_otc(d,allowed):
+def rank_api(d,allowed):
     out=[]
     for r in checked(OTC+'/tpex_3insti_daily_trading',d,300):
         c=r['SecuritiesCompanyCode'].strip()
@@ -186,6 +186,37 @@ def rank_otc(d,allowed):
         out.append((c,r['CompanyName'].strip(),num(r['TotalDifference']),f,trust))
     if len(out)<300:raise ValueError('OTC detail incomplete')
     return out
+
+def rank_otc(d,allowed):
+    try:
+        return rank_api(d,allowed)
+    except Exception as e:
+        print('retrying OTC detail from dated report',type(e).__name__)
+    day=dt.date.fromisoformat(d)
+    x=get('https://www.tpex.org.tw/web/stock/3insti/daily_trade/3itrade_hedge_result.php',{'l':'zh-tw','o':'json','se':'EW','t':'D','d':f'{day.year-1911}/{day.month:02d}/{day.day:02d}'}).json()
+    t=x['tables'][0]
+    if dateparse(t.get('date') or x.get('date'))!=d:raise ValueError('wrong OTC detail date')
+    out=[]
+    for r in t['data']:
+        if len(r)!=24:raise ValueError('OTC detail schema changed')
+        c=r[0].strip()
+        if c not in allowed:continue
+        f,trust,dealer,total=map(num,(r[4],r[13],r[22],r[23]))
+        if f+trust+dealer!=total:raise ValueError('OTC share arithmetic')
+        out.append((c,r[1].strip(),total,f,trust))
+    if len(out)<300:raise ValueError('OTC detail incomplete')
+    return out
+
+def otc_volumes(d,names):
+    try:
+        return [(num(r['TradingShares']),r['SecuritiesCompanyCode'],r['CompanyName']) for r in checked(OTC+'/tpex_mainboard_daily_close_quotes',d,400) if r['SecuritiesCompanyCode'] in names]
+    except Exception as e:
+        print('retrying OTC volume from dated report',type(e).__name__)
+    x=get('https://www.tpex.org.tw/www/zh-tw/afterTrading/otc',{'date':d.replace('-','/'),'type':'EW','response':'json'}).json()
+    t=x['tables'][0]
+    if dateparse(t.get('date') or x.get('date'))!=d:raise ValueError('wrong volume date')
+    c,n,v=col(t,'代號'),col(t,'名稱'),col(t,'成交股數')
+    return [(num(r[v]),r[c].strip(),r[n].strip()) for r in t['data'] if r[c].strip() in names]
 
 def watchlist(rank,d):
     tabs=[t for t in rank['tables'] if t.get('group')=='三大法人合計' and '買超' in t['title']]
@@ -380,7 +411,7 @@ def previous_limits(d):
 def most_active(m,pair):
     names=roster(m)
     if m=='上市':data=[(p[3],c,p[0]) for c,p in twstock(pair[0][1]).items() if c in names]
-    else:data=[(num(r['TradingShares']),r['SecuritiesCompanyCode'],r['CompanyName']) for r in checked(OTC+'/tpex_mainboard_daily_close_quotes',pair[0][0],400) if r['SecuritiesCompanyCode'] in names]
+    else:data=otc_volumes(pair[0][0],names)
     if len(data)<400:raise ValueError('volume list incomplete')
     return table(m+'成交量前三',['名次','代號','名稱','張數'],[[i,c,n,fmt(v/1000)] for i,(v,c,n) in enumerate(sorted(data,reverse=True)[:3],1)])
 
@@ -518,6 +549,8 @@ def publish(new,twday,usday):
         incoming=new.get(k)
         if k=='watch' and twday:incoming=attempt(watchlist,sections['ranking'],twday)
         prev=sections.get(k)
+        if k=='market' and prev and incoming and ((twday and old_tw and old_tw!=twday) or (usday and old_us and old_us!=usday)):
+            prev=None
         if k=='us' and usday and old_us and old_us!=usday:prev=None
         if k not in ('market','us','themes') and twday and old_tw and old_tw!=twday:prev=None
         val=merge(prev,incoming,k) or sec(notes.get(k,'來源待核對，稍後再更新。'),status='missing')
