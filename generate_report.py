@@ -1,9 +1,9 @@
 """Free public-data MVP. Fail closed on absent dates/fields; never fabricate prices."""
-import datetime as dt, json, pathlib, re, time, html, xml.etree.ElementTree as ET
+import datetime as dt, json, pathlib, re, time, html
 from zoneinfo import ZoneInfo
 from concurrent.futures import ThreadPoolExecutor
 import requests
-import functools, math, csv, io, os
+import functools, math, csv, io, threading
 from urllib.parse import quote
 from bs4 import BeautifulSoup
 ROOT=pathlib.Path(__file__).resolve().parent
@@ -13,10 +13,17 @@ TW='https://www.twse.com.tw/rwd/zh'; OTC='https://www.tpex.org.tw/openapi/v1'; T
 US={'MU':'美光','ANT':'Anthropic','SKHY':'SK hynix','SNDK':'SanDisk','NVDA':'NVIDIA','LITE':'Lumentum','META':'Meta','INTC':'Intel','GOOGL':'Alphabet','AVGO':'Broadcom','AMZN':'Amazon','AMD':'AMD','AAPL':'Apple'}
 IDX={'^DJI':'道瓊','^IXIC':'NASDAQ','^GSPC':'S&P 500','^SOX':'費半','TSM':'台積電 ADR'}
 LINKS={'tw':'https://www.twse.com.tw/zh/trading/historical/mi-index.html','otc':'https://www.tpex.org.tw/openapi/','ta':'https://www.taifex.com.tw/cht/3/futDailyMarketReport','etf':'https://www.ezmoney.com.tw/ETF/Transaction/PCF','fed':'https://www.federalreserve.gov/newsevents/pressreleases.htm','bls':'https://www.bls.gov/bls/newsrels.htm'}
+OTC_LOCK=threading.Lock()
 def get(url,params=None):
+    if 'www.tpex.org.tw' in url:
+        with OTC_LOCK:
+            time.sleep(0.65)
+            return fetch(url,params)
+    return fetch(url,params)
+def fetch(url,params=None):
     for attempt in range(2):
         try:
-            r=requests.get(url,params=params,headers={'User-Agent':'MarketBriefResearch/1.0','Accept':'application/json, text/xml, */*'},timeout=(6,17));r.raise_for_status();return r
+            r=requests.get(url,params=params,headers={'User-Agent':'MarketBriefResearch/1.0','Accept':'application/json, text/xml, */*'},timeout=(6,30 if "tpex.org.tw" in url else 17));r.raise_for_status();return r
         except requests.RequestException:
             if attempt==1:raise
             time.sleep(2)
@@ -30,7 +37,9 @@ def dateparse(x):
     s=str(x).strip();m=re.search(r'(\d{3,4})[年/.-](\d{1,2})[月/.-](\d{1,2})',s)
     if m:y,mo,d=map(int,m.groups());y+=1911 if y<1911 else 0;return dt.date(y,mo,d).isoformat()
     if re.fullmatch(r'\d{7,8}',s):y=int(s[:-4]);y+=1911 if y<1911 else 0;return dt.date(y,int(s[-4:-2]),int(s[-2:])).isoformat()
-    raise ValueError('missing date')
+    match=re.search(r'Date\((-?\d{12,13})',s)
+    if match:return dt.datetime.fromtimestamp(int(match[1])/1000,ZoneInfo('Asia/Taipei')).date().isoformat()
+    raise ValueError('missing date '+s[:30])
 def table(title,cols,rows):return {'title':title,'columns':cols,'rows':rows}
 def sec(summary,tables=(),notes=(),sources=(),status='partial'):
     return {'status':status,'summary':summary,'tables':list(tables),'notes':list(notes),'sources':[{'title':t,'url':u} for t,u in sources]}
@@ -189,10 +198,11 @@ def volumes(label,today,previous):
     return [label,fmt(today),fmt(previous),signed(today-previous),signed((today/previous-1)*100)+'%' if previous else '—']
 
 def chart(sym):
+    best=None
     for host in ('query1','query2'):
         try:
             url='https://'+host+'.finance.yahoo.com/v8/finance/chart/'+quote(sym,safe='')
-            j=requests.get(url,params={'range':'1mo','interval':'1d','includePrePost':'false'},
+            j=requests.get(url,params={'range':'10d' if host=='query1' else '1mo','interval':'1d','includePrePost':'false'},
                            headers={'User-Agent':'MarketBriefResearch/2.0'},timeout=(4,10)).json()['chart']['result'][0]
             meta=j['meta']
             if meta['symbol']!=sym or meta['exchangeTimezoneName']!='America/New_York':raise ValueError('wrong instrument')
@@ -208,9 +218,21 @@ def chart(sym):
                 price=round(float(raw['close'][i]),2)
                 if not math.isfinite(price) or price<=0:raise ValueError('invalid close')
                 vals.append((day.isoformat(),price,raw.get('volume',[None]*len(j['timestamp']))[i]))
-            if len(vals)>=2:return vals[-2:]
-        except Exception as e:print('quote',sym,host,type(e).__name__)
-    return None
+            sessions={v[0]:v for v in vals}
+            ts=meta.get('regularMarketTime')
+            if ts and meta.get('regularMarketPrice'):
+                last=dt.datetime.fromtimestamp(ts,ZoneInfo('America/New_York'))
+                day=last.date().isoformat()
+                if last.hour>=16 and day<DATE and day not in sessions:
+                    sessions[day]=(day,round(float(meta['regularMarketPrice']),2),meta.get('regularMarketVolume'))
+            vals=sorted(sessions.values())
+            if len(vals)>=2:
+                if not best or best[-1][0]<vals[-1][0]:best=vals[-2:]
+                if best[-1][0]>=prior_workday(NOW.date()):return best
+                print('waiting on newest quote',sym,host,best[-1][0])
+
+        except Exception as e:print('quote',sym,host,type(e).__name__,str(e)[:50])
+    return best
 
 def fred_sox(d):
     src=get('https://fred.stlouisfed.org/graph/fredgraph.csv',{'id':'NASDAQSOX','cosd':(NOW.date()-dt.timedelta(days=20)).isoformat()})
@@ -469,6 +491,7 @@ def merge(old,new,key):
         new['status']='ok' if not missing and required<=items else 'partial'
     if key=='ranking' and len(new['tables'])==12 and all(len(t['rows'])==3 for t in new['tables']):
         new['status']='ok';new['notes']=[]
+    if key=='market':new['tables'][0]['rows'].sort(key=lambda r:NAMES.index(r[0]) if r[0] in NAMES else 100)
     return new
 
 def reference_day(section,names):
@@ -549,7 +572,9 @@ def snapshot(session,code,postdate,day):
     data={'fundCode':code,'date':f'{dtp.year-1911}/{dtp.month:02d}/{dtp.day:02d}','specificDate':True}
     r=session.post('https://www.ezmoney.com.tw/ETF/Transaction/GetPCF',json=data,
                    headers={'Referer':LINKS['etf'],'X-Requested-With':'XMLHttpRequest'},timeout=(5,18))
-    return equity_snapshot(r.json(),code,day)
+    js=r.json()
+    if not js.get('asset'):raise ValueError('no official holdings for '+code+' '+day)
+    return equity_snapshot(js,code,day)
 
 def fund_table(symbol,code,pair):
     d,prev=pair[0][0],pair[1][0]

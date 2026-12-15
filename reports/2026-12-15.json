@@ -1,6 +1,6 @@
 {
   "date": "2026-12-15",
-  "generated_at": "2026-12-15T09:32:34+08:00",
+  "generated_at": "2026-12-15T09:33:25+08:00",
   "sections": {
     "market": {
       "status": "ok",
@@ -745,9 +745,9 @@
               "AI投資融資疑慮與銀行股走弱，主要指數收跌。"
             ],
             [
-              "12/14",
+              "12/14 美東盤後",
               "甲骨文",
-              "Reuters報導盤後營收展望帶動股價約漲2.6%；非正常盤收盤。"
+              "2027 財年第二季營收 221 億美元，年增 38%，雲端基礎設施營收年增 146%。公司預估下半財年自由現金流約負 50 億美元。"
             ],
             [
               "12/14",
@@ -755,15 +755,40 @@
               "台積電支撐指數，櫃買收跌1.28%，資安與航空相對強。"
             ],
             [
+              "12/15 21:30 台灣",
+              "美國 PPI",
+              "美國勞工統計局預定公布 11 月生產者物價指數，留意上游價格變化。"
+            ],
+            [
               "12/16",
               "台指期",
               "月契約結算，留意波動。"
+            ],
+            [
+              "12/18 05:30 台灣",
+              "美光財報電話會議",
+              "美光預定說明 2027 財年第一季業績，觀察記憶體報價、需求與資本支出。"
+            ],
+            [
+              "12/10 美東",
+              "美國 CPI",
+              "11 月 CPI 月減 0.1%，年增 3.7%。汽油價格月減 8.6%，是月減主因。"
+            ],
+            [
+              "12/09 美東",
+              "聯準會",
+              "FOMC 決議升息 1 碼，聯邦資金利率目標區間升至 4.00%～4.25%。"
+            ],
+            [
+              "12/04 美東",
+              "美國非農",
+              "11 月非農就業減少 6,000 人，失業率為 4.0%。"
             ]
           ]
         }
       ],
       "notes": [
-        "財報原始公告及本週宏觀數據時程未核。"
+        "美股正常盤及盤後消息分開列示。財報會議及經濟數據時間依公告換算，未公布的數值不預填。"
       ],
       "sources": [
         {
@@ -777,9 +802,34 @@
         {
           "title": "結算觀察",
           "url": "https://money.udn.com/money/story/5607/9937972"
+        },
+        {
+          "title": "Oracle 財報",
+          "url": "https://investor.oracle.com/investor-news/news-details/2026/Oracle-announces-Strong-Q2-Results-beating-revenue-guidance-by-nearly-1-billion/default.aspx"
+        },
+        {
+          "title": "美光投資人關係",
+          "url": "https://investors.micron.com/news/press-release/2026/Micron-Technology-to-Report-Fiscal-First-Quarter-Results-on-December-17-2026/default.aspx"
+        },
+        {
+          "title": "美國 CPI",
+          "url": "https://www.bls.gov/news.release/archives/cpi_12102026.htm"
+        },
+        {
+          "title": "非農就業",
+          "url": "https://www.bls.gov/news.release/archives/empsit_12042026.htm"
+        },
+        {
+          "title": "FOMC",
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
+        },
+        {
+          "title": "BLS 公布日程",
+          "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm"
         }
       ],
-      "status": "partial"
+      "status": "ok",
+      "updated_at": "2026-12-15T09:33:25+08:00"
     },
     "watch": {
       "summary": "等待選股規則。",
