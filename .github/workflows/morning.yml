@@ -47,15 +47,31 @@ jobs:
             echo 'Checking availability of exchange reports before enabling writes'
             python - <<'PY'
           import generate_report as g
-          def check(name,url):
+          import requests,re,html,json
+          def check(name):
               try:
-                  data=g.get(url).json()
-                  if isinstance(data,list): print(name,len(data),list(data[0]))
-                  elif 'paths' in data: print(name,[k for k in data['paths'] if any(w in k.lower() for w in ('insti','margin','market','quote','highlight','3i','t187ap03'))])
-                  else: print(name,list(data))
-              except Exception as e: print(name,str(e)[:120])
-          with g.ThreadPoolExecutor(4) as pool:
-              list(pool.map(lambda a:check(*a),[('TPEx','https://www.tpex.org.tw/openapi/swagger.json'),('TAIFEX',g.TA+'/DailyMarketReportFut'),('TWSE',g.TW+'/afterTrading/MI_INDEX?response=json&type=ALLBUT0999'),('OTC',g.OTC+'/tpex_3insti_daily_trading')]))
+                  if name=='ezmoney':
+                      s=requests.Session()
+                      res=s.get(g.LINKS["etf"],timeout=15)
+                      page=res.content.decode("utf-8")
+                      tags=[html.unescape(m) for m in re.findall('<input[^>]+>',page) if "DataFundList" in m]
+                      print(name,res.status_code,[t[:280] for t in tags], [t[max(t.find("00981A")-90,0):t.find("00981A")+135] for t in tags])
+                      return
+                  if name=='yahoo':
+                      r=requests.get('https://query1.finance.yahoo.com/v8/finance/chart/TSM?interval=1d&range=5d',headers={'User-Agent':'MarketBriefResearch/2.0'},timeout=10)
+                      print(name,r.status_code,list(r.json()['chart']['result'][0]['meta']))
+                      return
+                  url={'tx':g.TA+'/DailyMarketReportFut','tw':g.TW+'/afterTrading/MI_INDEX?response=json&type=ALLBUT0999','t86':g.TW+'/fund/T86?response=json&selectType=ALLBUT0999','margn':g.TW+'/marginTrading/MI_MARGN?response=json&selectType=MS','fund':g.TW+'/fund/BFI82U?response=json&type=day','company':'https://openapi.twse.com.tw/v1/opendata/t187ap03_L'}.get(name,g.OTC+'/'+name)
+                  data=requests.get(url,timeout=30).json()
+                  if name=='tx':
+                      print(name,[(r['Date'],r['ContractMonth(Week)'],r['TradingSession'],r['Last'],r['Change'],r['%']) for r in data if r['Contract']=='TX'][:12])
+                  elif isinstance(data,list):
+                      print(name,len(data),str(data[:1])[:950] if name not in ['mopsfin_t187ap03_O','company'] else list(data[0])[:10])
+                  else:
+                      print(name,data.get('date'),data.get('stat'),[(t.get('fields',[])[:22],[str(row[0]) for row in t.get('data',[])[:6] if row]) for t in g.tabs(data)][:12])
+              except Exception as e:print(name,str(e)[:120])
+          with g.ThreadPoolExecutor(5) as pool:
+              list(pool.map(check,'tx tw t86 margn fund ezmoney yahoo tpex_3insti_summary tpex_3insti_trading tpex_mainboard_margin_balance tpex_mainborad_highlight tpex_mainboard_daily_close_quotes mopsfin_t187ap03_O company'.split()))
           PY
           fi
       - name: Save validated reports
