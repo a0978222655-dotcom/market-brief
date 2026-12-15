@@ -325,12 +325,12 @@ def tw_quotes(pair):
     return out,vol
 
 
-def futures(report_date,session_day,night):
-    params={'marketCode':int(night),'MarketCode':int(night),'commodity_id':'TX','commodityId':'TX','queryType':2,'queryDate':report_date.replace('-','/')}
+def futures(report_date,session_day):
+    params={'marketCode':1,'MarketCode':1,'commodity_id':'TX','commodityId':'TX','queryType':2,'queryDate':report_date.replace('-','/')}
     page=get(LINKS['ta'],params)
     soup=BeautifulSoup(page.content,'html.parser',from_encoding='utf-8')
     body=''.join(soup.stripped_strings).replace('\xa0','').replace(' ','')
-    label='盤後' if night else '一般'
+    label='盤後'
     # TAIFEX attributes the previous evening to the next exchange business date.
     if not re.search(session_day.replace('-','/')+r'.{0,32}'+label+'交易時段行情表',body):
         raise ValueError('TX session unavailable '+session_day+' '+label)
@@ -340,24 +340,29 @@ def futures(report_date,session_day,night):
         if len(a)>=10 and a[0]=='TX' and re.fullmatch(r'\d{6}',a[1]) and a[5]!='-':
             rows.append(a)
     a=min(rows,key=lambda r:r[1])
-    day=session_day if not night else session_day+' 夜盤'
+    day=night_label(session_day)
     change=num(a[6]);pct=num(a[7])
     if abs(change/(num(a[5])-change)*100-pct)>.03:raise ValueError('TX change mismatch')
-    return ['台指期'+('夜盤' if night else '日盤'),day,fmt(num(a[5])),signed(change),signed(pct)+'%'],num(a[8 if night else 9]),a[1]
+    return ['台指期夜盤',day,fmt(num(a[5])),signed(change),signed(pct)+'%'],num(a[8]),a[1]
+
+def night_label(session_day):
+    end=dt.date.fromisoformat(session_day)+dt.timedelta(days=1)
+    return session_day+' 夜盤至 '+end.strftime('%m/%d')+' 05:00'
 
 def futures_data(pair):
-    out=[];vol=[]
-    if not pair:return out,vol
+    if not pair:return [],[]
     d=pair[0][0]
-    for night in (True,False):
-        a=attempt(futures,DATE if night else d,d,night)
-        if not a:continue
-        out.append(a[0])
-        if len(pair)==2:
-            prev=pair[1][0]
-            b=attempt(futures,d if night else prev,prev,night)
-            if b:vol.append(volumes(a[0][0]+'近月（口）',a[1],b[1]))
-    return out,vol
+    # Friday night normally belongs to Monday's exchange report.
+    report_date=dt.date.fromisoformat(DATE)
+    while report_date.weekday()>=5:report_date+=dt.timedelta(days=1)
+    a=attempt(futures,report_date.isoformat(),d)
+    if not a:return [['台指期夜盤',night_label(d),'待核','待核','待核']],[]
+    vol=[]
+    if len(pair)==2:
+        b=attempt(futures,d,pair[1][0])
+        if b:vol.append(volumes('台指期夜盤近月（口）',a[1],b[1]))
+    if not vol:vol.append(['台指期夜盤近月（口）',fmt(a[1]),'待核','待核','待核'])
+    return [a[0]],vol
 
 def amounts(d):
     try:
@@ -457,7 +462,7 @@ def margin_full(pair):
             result['status']='ok'
     return result
 
-NAMES=['DJI','NASDAQ','S&P 500','SOX','TSM ADR','台指期日盤','台指期夜盤','加權','台積電']
+NAMES=['DJI','NASDAQ','S&P 500','SOX','TSM ADR','台指期夜盤','加權','台積電']
 def market_full(pair,q,usday,tx):
     quotes,vol=attempt(tw_quotes,pair) or ([],[])
     quotes.extend(tx[0]);vol.extend(tx[1])
@@ -467,7 +472,7 @@ def market_full(pair,q,usday,tx):
         p,v=q[sym]
         if p[2] and v[2]:vol.append(volumes(label+' 成交量（股）',v[2],p[2]))
     if not quotes:return None
-    notes=['台指期日、夜盤分別取近月最後成交價，夜盤日期為開盤日。美股成交量依資料源可取得欄位列示，指數本身不一定提供成交量。']
+    notes=['台指期取近月夜盤最後成交價，成交量與前一夜盤比較。美股成交量依資料源可取得欄位列示，指數本身不一定提供成交量。']
     tables=[table('指數與個股',['名稱','交易日','收盤','漲跌','漲跌幅'],sorted(quotes,key=lambda r:NAMES.index(r[0]))),
             table('各市場量額比較',['項目','數值','前一交易日','較前日','變化率'],vol)]
     return sec('台股 '+(pair[0][0] if pair else '待核')+' · 美股 '+(usday or '待核')+' 常規交易收盤。',tables,notes,
@@ -492,6 +497,8 @@ def merge(old,new,key):
             if key=='etf':return next((s for s in FUNDS if s in t['title']),t['title'])
             return (t.get('group'),t['title'])
         for ot in old.get('tables',[]):
+            if key=='market':
+                ot={**ot,'rows':[r for r in ot['rows'] if not str(r[0]).startswith(('台指期日','台指期一般')) and r[0] not in ('TX','台指期')]}
             if not ot['rows']:continue
             nt=next((t for t in new['tables'] if tid(t)==tid(ot)),None)
             if not nt:
@@ -518,7 +525,7 @@ def merge(old,new,key):
         missing=[n for n in NAMES if n not in got]
         if missing:new['notes'].append('缺少收盤：'+'、'.join(missing))
         items={r[0] for r in new['tables'][1]['rows'] if all(map(real,r[1:]))}
-        required={'上市成交金額（億元）','上市成交量（張）','台積電成交量（張）','台指期日盤近月（口）','台指期夜盤近月（口）','TSM ADR 成交量（股）'}
+        required={'上市成交金額（億元）','上市成交量（張）','台積電成交量（張）','台指期夜盤近月（口）','TSM ADR 成交量（股）'}
         new['status']='ok' if not missing and required<=items else 'partial'
     if key=='ranking' and len(new['tables'])==12 and all(len(t['rows'])==3 for t in new['tables']):
         new['status']='ok';new['notes']=[]

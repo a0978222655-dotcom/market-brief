@@ -26,11 +26,27 @@ class ReportTests(unittest.TestCase):
         with self.assertRaises(ValueError):g.equity_snapshot(data,'A','2026-12-11')
 
     def test_current_and_previous_sessions(self):
-        with patch.object(g,'futures',return_value=(['台指期日盤'],100,'202612')) as f:
-            g.futures_data([('2026-12-14',{}),('2026-12-11',{})])
-            self.assertEqual(f.call_args_list[0].args,(g.DATE,'2026-12-14',True))
-            self.assertEqual(f.call_args_list[1].args,('2026-12-14','2026-12-11',True))
-            self.assertEqual(f.call_args_list[2].args,('2026-12-14','2026-12-14',False))
+        with patch.object(g,'DATE','2026-12-15'),patch.object(g,'futures',return_value=(['台指期夜盤'],100,'202612')) as f:
+            rows,vol=g.futures_data([('2026-12-14',{}),('2026-12-11',{})])
+            self.assertEqual([c.args for c in f.call_args_list],[('2026-12-15','2026-12-14'),('2026-12-14','2026-12-11')])
+            self.assertEqual(rows,[['台指期夜盤']])
+            self.assertEqual(vol[0][0],'台指期夜盤近月（口）')
+
+    def test_no_day_quote_when_night_missing(self):
+        with patch.object(g,'DATE','2026-12-12'),patch.object(g,'futures',return_value=None) as f:
+            rows,vol=g.futures_data([('2026-12-11',{}),('2026-12-10',{})])
+            f.assert_called_once_with('2026-12-14','2026-12-11')
+            self.assertEqual(rows[0][2],'待核')
+            self.assertIn('12/12 05:00',rows[0][1])
+            self.assertEqual(vol,[])
+            q={'TSM':[('2026-12-10',100,20),('2026-12-11',101,30)]}
+            market=g.market_full([],q,'2026-12-11',(rows,vol))
+            old=copy.deepcopy(market)
+            old['tables'][0]['rows'].append(['台指期日盤','2026-12-11','10','1','1%'])
+            old['tables'][1]['rows'].append(['台指期日盤近月（口）','10','9','1','11%'])
+            merged=g.merge(old,market,'market')
+            self.assertNotIn('台指期日盤',str(merged))
+            self.assertEqual(merged['status'],'partial')
 
     def test_comparison(self):
         self.assertEqual(g.volumes('vol',50,100)[3:],['-50.00','-50.00%'])
