@@ -3,7 +3,10 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '40 23 * * *'
+    # Asia/Taipei 05:37, 06:32 and 07:12 Mon-Sat. UTC is one day earlier.
+    - cron: '37 21 * * 0-5'
+    - cron: '32 22 * * 0-5'
+    - cron: '12 23 * * 0-5'
   workflow_dispatch:
     inputs:
       test_data:
@@ -18,44 +21,62 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 12
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Validate collector syntax
-        run: python -m py_compile generate_report.py
-      - name: Install dependencies for collection
-        if: ${{ vars.PUBLISH_MARKET_DATA == 'true' || (github.event_name == 'workflow_dispatch' && inputs.test_data) }}
-        run: pip install -r requirements.txt
-      - name: Collect market data
-        if: ${{ vars.PUBLISH_MARKET_DATA == 'true' || (github.event_name == 'workflow_dispatch' && inputs.test_data) }}
-        run: python generate_report.py
-      - name: Commit approved public reports
-        if: ${{ vars.PUBLISH_MARKET_DATA == 'true' }}
+      - name: Validate and test collector
+        run: |
+          python -m py_compile generate_report.py
+          if test -f morning.py; then python -m py_compile morning.py; fi
+      - name: Collect and validate market data
+        if: github.event_name != 'push' || contains(github.event.head_commit.message, '[collect]')
+        timeout-minutes: 8
+        run: |
+          pip install -q requests
+          if test -f morning.py; then
+            python -m unittest discover -s tests
+            python -u morning.py
+          else
+            echo 'Checking availability of exchange reports before enabling writes'
+            python - <<'PY'
+          import generate_report as g
+          def check(name,url):
+              try:
+                  data=g.get(url).json()
+                  if isinstance(data,list): print(name,len(data),list(data[0]))
+                  elif 'paths' in data: print(name,[k for k in data['paths'] if any(w in k.lower() for w in ('insti','margin','market','quote','highlight','3i','t187ap03'))])
+                  else: print(name,list(data))
+              except Exception as e: print(name,str(e)[:120])
+          with g.ThreadPoolExecutor(4) as pool:
+              list(pool.map(lambda a:check(*a),[('TPEx','https://www.tpex.org.tw/openapi/swagger.json'),('TAIFEX',g.TA+'/DailyMarketReportFut'),('TWSE',g.TW+'/afterTrading/MI_INDEX?response=json&type=ALLBUT0999'),('OTC',g.OTC+'/tpex_3insti_daily_trading')]))
+          PY
+          fi
+      - name: Save validated reports
+        if: github.event_name == 'schedule' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[collect]')) || (github.event_name == 'workflow_dispatch' && !inputs.test_data)
         run: |
           git config user.name 'market-brief-bot'
           git config user.email 'market-brief-bot@users.noreply.github.com'
           git add reports/
           if ! git diff --cached --quiet; then
-            git commit -m "Update daily market brief"
-            git push
+            git commit -m "Update verified morning data"
+            git push origin HEAD:main
           fi
       - name: Prepare Pages site
         run: |
           mkdir -p _site/reports
           cp index.html manifest.json sw.js icon.svg .nojekyll _site/
-          # Publish committed, curated reports even when automatic data release is disabled.
-          if [ "${PUBLISH}" != "true" ]; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.test_data }}" = "true" ]; then
             git checkout -- reports/
             git clean -f -- reports/
           fi
           cp reports/*.json _site/reports/
-        env:
-          PUBLISH: ${{ vars.PUBLISH_MARKET_DATA }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
