@@ -47,29 +47,21 @@ jobs:
             echo 'Checking availability of exchange reports before enabling writes'
             python - <<'PY'
           import generate_report as g
-          import requests,re,html,json,datetime
-          def funds():
+          import requests
+          def verify_holdings():
               ses=requests.Session()
               page=ses.get(g.LINKS['etf'],timeout=25).content.decode('utf8')
               at=page.find("GetPCF")
-              print("public fields",page[at:at+1050])
+              print("field names",page[at-530:at])
               now=g.NOW.date()
               date=f'{now.year-1911}/{now.month:02d}/{now.day:02d}'
-              rr=ses.post('https://www.ezmoney.com.tw/ETF/Transaction/GetPCF',data={'fundCode':'49YTW','date':date},timeout=25)
-              print('portfolio',rr.status_code)
+              rr=ses.post('https://www.ezmoney.com.tw/ETF/Transaction/GetPCF',json={'fundCode':'49YTW','date':date},headers={'Referer':g.LINKS['etf']},timeout=25)
               js=rr.json()
-              print(list(js)[:25])
+              print('keys',list(js)[:25])
               for k,v in js.items():
-                  if isinstance(v,list) and v:print("portfolio",k,len(v),str(v[0])[:600])
-                  elif isinstance(v,dict):print('object',k,list(v.keys()))
-          def margin():
-              x=g.get('https://www.tpex.org.tw/www/zh-tw/margin/balance',{'date':'2026/12/14','response':'json'}).json()
-              print("margin",list(x),len(x["tables"]),[(t.get('title'),list(t),str(t.get('data',[])[-2:])[:300]) for t in x["tables"]],str(x)[-770:])
-          def high():
-              x=g.get('https://www.tpex.org.tw/www/zh-tw/afterTrading/marketHighlight',{'date':'2026/12/11','response':'json'}).json()
-              print("high",str(x)[:750])
-          with g.ThreadPoolExecutor(3) as pool:
-              list(pool.map(g.attempt,[funds,margin,high]))
+                  if isinstance(v,list) and v:print("portfolio",k,len(v),str(v[0])[:560],str(v[-1])[:340])
+                  elif isinstance(v,dict):print('object',k,list(v.keys())[:10])
+          g.attempt(verify_holdings)
           PY
           fi
       - name: Save validated reports
