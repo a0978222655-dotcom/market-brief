@@ -51,27 +51,29 @@ jobs:
           def check(name):
               try:
                   if name=='ezmoney':
-                      s=requests.Session()
-                      res=s.get(g.LINKS["etf"],timeout=15)
-                      page=res.content.decode("utf-8")
-                      tags=[html.unescape(m) for m in re.findall('<input[^>]+>',page) if "DataFundList" in m]
-                      print(name,res.status_code,[t[:280] for t in tags], [t[max(t.find("00981A")-90,0):t.find("00981A")+135] for t in tags])
+                      page=requests.get(g.LINKS["etf"],timeout=20).content.decode('utf-8')
+                      for key in ['DataFundList','00981A','00403A','GetPCF']:
+                          p=page.find(key)
+                          print(name,key,p,html.unescape(page[p-75:p+145]) if p>=0 else '')
+                      print(name,[s[:120] for s in re.findall('<script[^>]*src="([^"]+)',page)][-6:])
                       return
-                  if name=='yahoo':
-                      r=requests.get('https://query1.finance.yahoo.com/v8/finance/chart/TSM?interval=1d&range=5d',headers={'User-Agent':'MarketBriefResearch/2.0'},timeout=10)
-                      print(name,r.status_code,list(r.json()['chart']['result'][0]['meta']))
+                  base='https://www.tpex.org.tw/www/zh-tw/'
+                  url={'night':'https://www.taifex.com.tw/cht/3/futDailyMarketReport?queryType=2&marketCode=1&commodity_id=TX&commodityId=TX&queryDate=2026%2F12%2F15','ts':base+'3insti/summary?type=Daily&date=2026/12/14&response=json','tm':base+'margin/balance?date=2026/12/14&response=json','ts2':'https://www.tpex.org.tw/web/stock/3insti/3insti_summary/3itrdsum_result.php?l=zh-tw&o=json&t=D&d=115/12/14','doc':'https://www.tpex.org.tw/openapi/swagger.json'}.get(name,g.OTC+'/'+name)
+                  rr=requests.get(url,timeout=35)
+                  if name=='night':
+                      s=re.sub(r'\s+',' ',re.sub('<[^>]+>',' ',rr.content.decode('utf-8','replace')))
+                      p=s.find('行情表 單位')
+                      print(name,rr.status_code,p,s[max(0,p-120):p+450])
                       return
-                  url={'tx':g.TA+'/DailyMarketReportFut','tw':g.TW+'/afterTrading/MI_INDEX?response=json&type=ALLBUT0999','t86':g.TW+'/fund/T86?response=json&selectType=ALLBUT0999','margn':g.TW+'/marginTrading/MI_MARGN?response=json&selectType=MS','fund':g.TW+'/fund/BFI82U?response=json&type=day','company':'https://openapi.twse.com.tw/v1/opendata/t187ap03_L'}.get(name,g.OTC+'/'+name)
-                  data=requests.get(url,timeout=30).json()
-                  if name=='tx':
-                      print(name,[(r['Date'],r['ContractMonth(Week)'],r['TradingSession'],r['Last'],r['Change'],r['%']) for r in data if r['Contract']=='TX'][:12])
-                  elif isinstance(data,list):
-                      print(name,len(data),str(data[:1])[:950] if name not in ['mopsfin_t187ap03_O','company'] else list(data[0])[:10])
-                  else:
-                      print(name,data.get('date'),data.get('stat'),[(t.get('fields',[])[:22],[str(row[0]) for row in t.get('data',[])[:6] if row]) for t in g.tabs(data)][:12])
-              except Exception as e:print(name,str(e)[:120])
-          with g.ThreadPoolExecutor(5) as pool:
-              list(pool.map(check,'tx tw t86 margn fund ezmoney yahoo tpex_3insti_summary tpex_3insti_trading tpex_mainboard_margin_balance tpex_mainborad_highlight tpex_mainboard_daily_close_quotes mopsfin_t187ap03_O company'.split()))
+                  if name=='doc':
+                      print(name,[(k,v['get'].get('summary')) for k,v in rr.json()['paths'].items() if '法人' in str(v['get'].get('summary')) or '融資' in str(v['get'].get('summary'))])
+                      return
+                  data=rr.json()
+                  if name=='mopsfin_t187ap03_O':print(name,len(data),list(data[0])[:12])
+                  else:print(name,str(data)[:950])
+              except Exception as e: print(name,str(e)[:100])
+          with g.ThreadPoolExecutor(4) as pool:
+              list(pool.map(check,'ezmoney night tpex_3insti_summary tpex_mainboard_margin_balance mopsfin_t187ap03_O doc ts tm ts2 tpex_3insti_daily_trading'.split()))
           PY
           fi
       - name: Save validated reports
