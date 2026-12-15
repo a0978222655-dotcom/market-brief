@@ -34,36 +34,13 @@ jobs:
       - name: Validate and test collector
         run: |
           python -m py_compile generate_report.py
-          if test -f morning.py; then python -m py_compile morning.py; fi
       - name: Collect and validate market data
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[collect]')
         timeout-minutes: 8
         run: |
-          pip install -q requests
-          if test -f morning.py; then
-            python -m unittest discover -s tests
-            python -u morning.py
-          else
-            echo 'Checking availability of exchange reports before enabling writes'
-            python - <<'PY'
-          import generate_report as g
-          import requests,re
-          def verify_holdings():
-              ses=requests.Session()
-              page=ses.get(g.LINKS['etf'],timeout=20).content.decode('utf8')
-              print('form', [s.strip()[:155] for s in page.splitlines() if 'specificDate' in s or 'id="ED"' in s or 'PCF(' in s][:14])
-              now=g.NOW.date()
-              date=f'{now.year-1911}/{now.month:02d}/{now.day:02d}'
-              rr=ses.post('https://www.ezmoney.com.tw/ETF/Transaction/GetPCF',json={'fundCode':'49YTW','date':date,'specificDate':True},headers={'Referer':g.LINKS['etf'],'X-Requested-With':'XMLHttpRequest'},timeout=20)
-              print('response',rr.status_code,rr.url,rr.headers.get('Content-Type'),re.findall('<title>(.*?)</title>',rr.content.decode('utf8','replace'))[:1])
-              js=rr.json()
-              print('keys',list(js)[:25])
-              for k,v in js.items():
-                  if isinstance(v,list) and v:print("portfolio",k,len(v),str(v[0])[:480],str(v[-1])[:320])
-                  elif isinstance(v,dict):print('object',k,list(v.keys())[:10])
-          g.attempt(verify_holdings)
-          PY
-          fi
+          pip install -q -r requirements.txt
+          python -m unittest discover -s tests
+          python -u generate_report.py
       - name: Save validated reports
         if: github.event_name == 'schedule' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[collect]')) || (github.event_name == 'workflow_dispatch' && !inputs.test_data)
         run: |
@@ -98,3 +75,4 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
