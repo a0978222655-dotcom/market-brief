@@ -1,6 +1,6 @@
 {
   "date": "2026-12-16",
-  "generated_at": "2026-12-16T07:03:39+08:00",
+  "generated_at": "2026-12-16T17:38:38+08:00",
   "sections": {
     "market": {
       "status": "ok",
@@ -201,7 +201,7 @@
           "url": "https://life.tw/taiex-night"
         }
       ],
-      "updated_at": "2026-12-16T07:03:09+08:00"
+      "updated_at": "2026-12-16T17:36:41+08:00"
     },
     "institution": {
       "status": "ok",
@@ -262,7 +262,7 @@
           "url": "https://funstx.com/chips/"
         }
       ],
-      "updated_at": "2026-12-16T07:03:09+08:00"
+      "updated_at": "2026-12-16T17:36:41+08:00"
     },
     "margin": {
       "status": "ok",
@@ -317,7 +317,7 @@
           "url": "https://funstx.com/chips/"
         }
       ],
-      "updated_at": "2026-12-16T07:03:09+08:00"
+      "updated_at": "2026-12-16T17:36:41+08:00"
     },
     "us": {
       "status": "partial",
@@ -916,7 +916,7 @@
           "url": "https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/3itrade/day.html"
         }
       ],
-      "updated_at": "2026-12-16T07:03:09+08:00"
+      "updated_at": "2026-12-16T17:36:41+08:00"
     },
     "breadth": {
       "status": "ok",
