@@ -1,10 +1,10 @@
 {
   "date": "2026-12-16",
-  "generated_at": "2026-12-16T17:58:04+08:00",
+  "generated_at": "2026-12-16T18:14:11+08:00",
   "sections": {
     "market": {
       "status": "ok",
-      "summary": "台股 2026-12-15 · 美股 待核 常規交易收盤。",
+      "summary": "台股 2026-12-15 · 美股 2026-12-15 常規交易收盤。",
       "tables": [
         {
           "title": "指數與個股",
@@ -201,7 +201,7 @@
           "url": "https://life.tw/taiex-night"
         }
       ],
-      "updated_at": "2026-12-16T17:55:40+08:00"
+      "updated_at": "2026-12-16T18:10:53+08:00"
     },
     "institution": {
       "status": "ok",
@@ -262,7 +262,7 @@
           "url": "https://funstx.com/chips/"
         }
       ],
-      "updated_at": "2026-12-16T17:55:40+08:00"
+      "updated_at": "2026-12-16T18:10:53+08:00"
     },
     "margin": {
       "status": "ok",
@@ -317,7 +317,7 @@
           "url": "https://funstx.com/chips/"
         }
       ],
-      "updated_at": "2026-12-16T17:55:40+08:00"
+      "updated_at": "2026-12-16T18:10:53+08:00"
     },
     "us": {
       "status": "partial",
