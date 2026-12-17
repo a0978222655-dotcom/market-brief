@@ -1,0 +1,290 @@
+{
+  "date": "2026-12-18",
+  "sections": {
+    "market": {
+      "status": "partial",
+      "summary": "12/17 台美股收盤，夜盤至12/18清晨。",
+      "tables": [
+        {
+          "title": "指數與個股",
+          "columns": [
+            "名稱",
+            "交易日",
+            "收盤",
+            "漲跌",
+            "漲跌幅"
+          ],
+          "rows": [
+            [
+              "DJI",
+              "2026-12-17",
+              "48,973.79",
+              "+1,057.37",
+              "+2.21%"
+            ],
+            [
+              "NASDAQ",
+              "2026-12-17",
+              "24,420.18",
+              "+971.68",
+              "+4.14%"
+            ],
+            [
+              "S&P 500",
+              "2026-12-17",
+              "7,196.60",
+              "+222.52",
+              "+3.19%"
+            ],
+            [
+              "SOX",
+              "2026-12-17",
+              "待核",
+              "待核",
+              "待核"
+            ],
+            [
+              "TSM ADR",
+              "2026-12-17",
+              "待核",
+              "待核",
+              "待核"
+            ],
+            [
+              "台指期夜盤",
+              "12/17 至12/18 05:00",
+              "40,075",
+              "+1,538",
+              "+3.99%"
+            ],
+            [
+              "加權",
+              "2026-12-17",
+              "38,267.23",
+              "+1,400.71",
+              "+3.80%"
+            ],
+            [
+              "台積電",
+              "2026-12-17",
+              "待核",
+              "待核",
+              "待核"
+            ]
+          ]
+        },
+        {
+          "title": "各市場量額比較",
+          "columns": [
+            "項目",
+            "數值",
+            "前一交易日",
+            "較前日",
+            "變化率"
+          ],
+          "rows": [
+            [
+              "上市成交金額（億元）",
+              "7,366.66",
+              "待核",
+              "待核",
+              "待核"
+            ],
+            [
+              "台指期夜盤近月（口）",
+              "39,465",
+              "41,066",
+              "-1,601",
+              "-3.90%"
+            ]
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "中央社 12/17",
+          "url": "https://www.cna.com.tw/news/afe/202612170178.aspx"
+        },
+        {
+          "title": "AP 12/17",
+          "url": "https://apnews.com/article/b2472dc7c7411c261a8b7c7834f58d33"
+        },
+        {
+          "title": "期交所 12/18 夜盤",
+          "url": "https://www.taifex.com.tw/cht/3/futDailyMarketReport"
+        }
+      ],
+      "notes": [
+        "TX 202701；前一夜盤口數沿用12/17報告，待重新核對。成交額前日同口徑待核。"
+      ],
+      "updated_at": "2026-12-18T06:07:25+08:00"
+    },
+    "institution": {
+      "status": "partial",
+      "summary": "12/17 上市法人金額；上櫃待核。",
+      "tables": [
+        {
+          "title": "億元",
+          "columns": [
+            "法人",
+            "上市",
+            "上櫃",
+            "合計"
+          ],
+          "rows": [
+            [
+              "外資",
+              "-96.22",
+              "待核",
+              "待核"
+            ],
+            [
+              "投信",
+              "+168.78",
+              "待核",
+              "待核"
+            ],
+            [
+              "自營商",
+              "+56.94",
+              "待核",
+              "待核"
+            ],
+            [
+              "合計",
+              "+129.50",
+              "待核",
+              "待核"
+            ]
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "中央社 12/17",
+          "url": "https://www.cna.com.tw/news/afe/202612170178.aspx"
+        },
+        {
+          "title": "玉山證券原始金額轉載",
+          "url": "https://m.esunsec.com.tw/news/instant-detail.aspx?id=%7B428739F2-CF4E-4282-9C7B-152957BECA9F%7D"
+        }
+      ],
+      "notes": [],
+      "updated_at": "2026-12-18T06:07:25+08:00"
+    },
+    "themes": {
+      "status": "partial",
+      "summary": "美股科技股大漲；美光盤後公布財報。",
+      "tables": [
+        {
+          "title": "新聞與消息",
+          "columns": [
+            "日期",
+            "題材",
+            "重點"
+          ],
+          "rows": [
+            [
+              "2026-12-17",
+              "美股",
+              "AI需求與晶片出口政策預期推升科技股，三大指數同步上漲。"
+            ],
+            [
+              "2026-12-17",
+              "美光財報",
+              "FY2027 Q1營收636.1億美元，GAAP EPS 41.19美元，調整後EPS 39.93美元；下季營收指引680億美元上下15億美元，毛利率約87%。財報在正常盤收盤後發布。"
+            ],
+            [
+              "2026-12-17",
+              "台股",
+              "加權上漲1400.71點，投信買超168.78億元，外資逆勢賣超96.22億元。"
+            ]
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "AP 12/17",
+          "url": "https://apnews.com/article/b2472dc7c7411c261a8b7c7834f58d33"
+        },
+        {
+          "title": "Reuters 12/17",
+          "url": "https://www.reuters.com/business/wall-st-futures-rise-chips-extend-rally-micron-results-awaited-2026-12-17/"
+        },
+        {
+          "title": "美光財報",
+          "url": "https://micron.gcs-web.com/news-releases/news-release-details/micron-technology-inc-reports-record-results-first-quarter"
+        },
+        {
+          "title": "中央社 12/17",
+          "url": "https://www.cna.com.tw/news/afe/202612170178.aspx"
+        }
+      ],
+      "notes": [
+        "宏觀數據與其他公司消息待核。"
+      ],
+      "updated_at": "2026-12-18T06:07:25+08:00"
+    },
+    "etf": {
+      "status": "missing",
+      "summary": "12/17 資料待核",
+      "tables": [],
+      "sources": [],
+      "notes": [
+        "不沿用前一交易日數字。"
+      ],
+      "updated_at": "2026-12-18T06:07:25+08:00"
+    },
+    "margin": {
+      "status": "missing",
+      "summary": "12/17 資料待核",
+      "tables": [],
+      "sources": [],
+      "notes": [
+        "不沿用前一交易日數字。"
+      ],
+      "updated_at": "2026-12-18T06:07:25+08:00"
+    },
+    "ranking": {
+      "status": "missing",
+      "summary": "12/17 資料待核",
+      "tables": [],
+      "sources": [],
+      "notes": [
+        "不沿用前一交易日數字。"
+      ],
+      "updated_at": "2026-12-18T06:07:25+08:00"
+    },
+    "breadth": {
+      "status": "missing",
+      "summary": "12/17 資料待核",
+      "tables": [],
+      "sources": [],
+      "notes": [
+        "不沿用前一交易日數字。"
+      ],
+      "updated_at": "2026-12-18T06:07:25+08:00"
+    },
+    "us": {
+      "status": "missing",
+      "summary": "12/17 資料待核",
+      "tables": [],
+      "sources": [],
+      "notes": [
+        "不沿用前一交易日數字。"
+      ],
+      "updated_at": "2026-12-18T06:07:25+08:00"
+    },
+    "watch": {
+      "status": "missing",
+      "summary": "12/17 資料待核",
+      "tables": [],
+      "sources": [],
+      "notes": [
+        "不沿用前一交易日數字。"
+      ],
+      "updated_at": "2026-12-18T06:07:25+08:00"
+    }
+  },
+  "generated_at": "2026-12-18T06:07:25+08:00"
+}
