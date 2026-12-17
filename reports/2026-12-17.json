@@ -1,10 +1,10 @@
 {
   "date": "2026-12-17",
-  "generated_at": "2026-12-17T10:41:50+08:00",
+  "generated_at": "2026-12-17T11:14:00+08:00",
   "sections": {
     "market": {
       "status": "ok",
-      "summary": "台股 2026-12-16 · 美股 2026-12-16 常規交易收盤。",
+      "summary": "台股 2026-12-16 · 美股 待核 常規交易收盤。",
       "tables": [
         {
           "title": "指數與個股",
@@ -106,6 +106,13 @@
               "+13.76%"
             ],
             [
+              "台指期夜盤近月（口）",
+              "41,066.00",
+              "31,487.00",
+              "+9,579.00",
+              "+30.42%"
+            ],
+            [
               "DJI 成交量（股）",
               "736,264,703.00",
               "648,660,000.00",
@@ -132,13 +139,6 @@
               "11,481,200.00",
               "+2,013,700.00",
               "+17.54%"
-            ],
-            [
-              "台指期夜盤近月（口）",
-              "41,066.00",
-              "31,487.00",
-              "+9,579.00",
-              "+30.42%"
             ]
           ]
         }
@@ -176,7 +176,7 @@
           "url": "https://www.mirrormedia.mg/external/setn_1956982"
         }
       ],
-      "updated_at": "2026-12-17T10:39:29+08:00"
+      "updated_at": "2026-12-17T11:12:30+08:00"
     },
     "etf": {
       "status": "ok",
@@ -399,7 +399,7 @@
           "url": "https://www.capitalfutures.com.tw/zh-tw/financial/globalarticle?category=index&contentid=c26121600793"
         }
       ],
-      "updated_at": "2026-12-17T10:39:29+08:00"
+      "updated_at": "2026-12-17T11:12:30+08:00"
     },
     "margin": {
       "status": "ok",
@@ -450,7 +450,7 @@
           "url": "https://blave.org/studio/twstock/zh/dashboard"
         }
       ],
-      "updated_at": "2026-12-17T10:39:29+08:00"
+      "updated_at": "2026-12-17T11:12:30+08:00"
     },
     "ranking": {
       "status": "ok",
@@ -780,7 +780,7 @@
           "url": "https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/3itrade/day.html"
         }
       ],
-      "updated_at": "2026-12-17T10:39:29+08:00"
+      "updated_at": "2026-12-17T11:12:30+08:00"
     },
     "breadth": {
       "status": "ok",
