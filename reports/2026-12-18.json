@@ -1,6 +1,6 @@
 {
   "date": "2026-12-18",
-  "generated_at": "2026-12-18T09:02:30+08:00",
+  "generated_at": "2026-12-18T09:43:43+08:00",
   "sections": {
     "market": {
       "status": "ok",
@@ -176,7 +176,7 @@
           "url": "https://www.taifex.com.tw/cht/3/futDailyMarketReport"
         }
       ],
-      "updated_at": "2026-12-18T08:57:12+08:00"
+      "updated_at": "2026-12-18T09:38:09+08:00"
     },
     "institution": {
       "status": "ok",
@@ -237,7 +237,7 @@
           "url": "https://m.esunsec.com.tw/news/instant-detail.aspx?id=%7B428739F2-CF4E-4282-9C7B-152957BECA9F%7D"
         }
       ],
-      "updated_at": "2026-12-18T08:57:12+08:00"
+      "updated_at": "2026-12-18T09:38:09+08:00"
     },
     "themes": {
       "status": "partial",
@@ -478,7 +478,7 @@
           "url": "https://www.tpex.org.tw/openapi/"
         }
       ],
-      "updated_at": "2026-12-18T08:57:12+08:00"
+      "updated_at": "2026-12-18T09:38:09+08:00"
     },
     "ranking": {
       "status": "ok",
@@ -808,7 +808,7 @@
           "url": "https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/3itrade/day.html"
         }
       ],
-      "updated_at": "2026-12-18T06:08:45+08:00"
+      "updated_at": "2026-12-18T09:38:09+08:00"
     },
     "breadth": {
       "status": "ok",
@@ -889,19 +889,19 @@
               1,
               "8932",
               "智通*",
-              "30,193.90"
+              "30,108.00"
             ],
             [
               2,
               "1815",
               "富喬",
-              "23,735.70"
+              "23,485.00"
             ],
             [
               3,
               "5314",
               "世紀*",
-              "23,620.90"
+              "23,449.00"
             ]
           ]
         }
@@ -917,7 +917,7 @@
           "url": "https://www.tpex.org.tw/openapi/"
         }
       ],
-      "updated_at": "2026-12-18T08:57:12+08:00"
+      "updated_at": "2026-12-18T09:38:09+08:00"
     },
     "us": {
       "status": "partial",
