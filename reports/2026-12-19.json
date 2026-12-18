@@ -1,0 +1,508 @@
+{
+  "date": "2026-12-19",
+  "generated_at": "2026-12-19T07:06:06+08:00",
+  "sections": {
+    "market": {
+      "status": "partial",
+      "summary": "台美股12/18收盤；台指期12/18夜盤至12/19清晨。",
+      "tables": [
+        {
+          "title": "指數與個股",
+          "columns": [
+            "名稱",
+            "交易日",
+            "收盤",
+            "漲跌",
+            "漲跌幅"
+          ],
+          "rows": [
+            [
+              "DJI",
+              "2026-12-18",
+              "49,574.63",
+              "+600.84",
+              "+1.23%"
+            ],
+            [
+              "NASDAQ",
+              "2026-12-18",
+              "24,888.18",
+              "+468.00",
+              "+1.92%"
+            ],
+            [
+              "S&P 500",
+              "2026-12-18",
+              "7,301.33",
+              "+104.73",
+              "+1.46%"
+            ],
+            [
+              "SOX",
+              "2026-12-18",
+              "10,194.41",
+              "+14.38",
+              "+0.14%"
+            ],
+            [
+              "台指期夜盤",
+              "2026-12-18～19",
+              "39,571",
+              "+842",
+              "+2.17%"
+            ],
+            [
+              "加權",
+              "2026-12-18",
+              "38,437.38",
+              "+170.15",
+              "+0.44%"
+            ]
+          ]
+        },
+        {
+          "title": "各市場量額比較",
+          "columns": [
+            "項目",
+            "數值",
+            "前一交易日",
+            "較前日",
+            "變化率"
+          ],
+          "rows": []
+        }
+      ],
+      "notes": [
+        "前一交易日資料不作為本日行情；等待公開來源核實。",
+        "台指期漲跌以開盤參考價38,729計算；前一夜盤收40,075，兩夜收盤差-504點。近月契約及成交口數待期交所原表複核。台積電、ADR與成交量額待補。"
+      ],
+      "sources": [
+        {
+          "title": "TWSE",
+          "url": "https://www.twse.com.tw/zh/trading/historical/mi-index.html"
+        },
+        {
+          "title": "TAIFEX",
+          "url": "https://www.taifex.com.tw/cht/3/futDailyMarketReport"
+        },
+        {
+          "title": "Yahoo Finance",
+          "url": "https://finance.yahoo.com/"
+        },
+        {
+          "title": "FRED",
+          "url": "https://fred.stlouisfed.org/series/NASDAQSOX"
+        },
+        {
+          "title": "AP 12/18",
+          "url": "https://apnews.com/article/d4b680a5fa081093dd08a4b022ae55ac"
+        },
+        {
+          "title": "TWSE 指數歷史",
+          "url": "https://www.twse.com.tw/indicesReport/MI_5MINS_HIST?response=html"
+        },
+        {
+          "title": "期交所夜盤轉載 12/19",
+          "url": "https://money.udn.com/money/story/11112/9949695?from=edn_futures_index"
+        },
+        {
+          "title": "四大指數收盤",
+          "url": "https://tw.news.yahoo.com/%E7%A7%91%E6%8A%80%E8%82%A1%E9%A0%98%E6%BC%B2%E7%BE%8E%E8%82%A1%E9%80%A3%E4%B8%89%E7%B4%85-%E9%81%93%E7%93%8A%E9%A3%86%E9%80%BE600%E9%BB%9E-%E9%82%A3%E6%8C%87%E6%BC%B2468%E9%BB%9E-%E7%BE%8E%E5%85%89%E5%8F%8D%E8%B7%8C6-222200231.html"
+        }
+      ],
+      "updated_at": "2026-12-19T07:06:06+08:00"
+    },
+    "institution": {
+      "status": "partial",
+      "summary": "2026-12-18 資料待核",
+      "tables": [
+        {
+          "title": "億元",
+          "columns": [
+            "法人",
+            "上市",
+            "上櫃",
+            "合計"
+          ],
+          "rows": []
+        }
+      ],
+      "notes": [
+        "前一交易日資料不作為本日行情；等待公開來源核實。"
+      ],
+      "sources": [
+        {
+          "title": "TWSE BFI82U",
+          "url": "https://www.twse.com.tw/fund/BFI82U?response=html"
+        },
+        {
+          "title": "TPEx",
+          "url": "https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/summary/day.html"
+        },
+        {
+          "title": "玉山證券原始金額轉載",
+          "url": "https://m.esunsec.com.tw/news/instant-detail.aspx?id=%7B428739F2-CF4E-4282-9C7B-152957BECA9F%7D"
+        }
+      ],
+      "updated_at": "2026-12-19T07:06:06+08:00"
+    },
+    "themes": {
+      "status": "partial",
+      "summary": "美股連三漲，記憶體股分化。",
+      "tables": [
+        {
+          "title": "新聞與消息",
+          "columns": [
+            "日期",
+            "題材",
+            "重點"
+          ],
+          "rows": [
+            [
+              "2026-12-18",
+              "美股",
+              "美股延續反彈，消費非必需品與科技股帶動；季度選擇權到期增加成交。"
+            ],
+            [
+              "2026-12-18",
+              "美光",
+              "財報優於預期但出口限制、中國需求及資料中心規範疑慮壓抑股價，收跌約6.2%；台股記憶體供應鏈如南亞科、華邦電值得觀察。"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "前一交易日資料不作為本日行情；等待公開來源核實。",
+        "CPI、FOMC、非農官方數據待核。"
+      ],
+      "sources": [
+        {
+          "title": "美光財報",
+          "url": "https://micron.gcs-web.com/news-releases/news-release-details/micron-technology-inc-reports-record-results-first-quarter"
+        },
+        {
+          "title": "Reuters 12/18",
+          "url": "https://www.reuters.com/business/us-stock-futures-dip-chip-rally-pauses-micron-nike-slide-after-results-2026-12-18/"
+        }
+      ],
+      "updated_at": "2026-12-19T07:06:06+08:00"
+    },
+    "etf": {
+      "status": "partial",
+      "summary": "2026-12-18 資料待核",
+      "tables": [
+        {
+          "title": "00981A 持股異動",
+          "columns": [
+            "異動",
+            "股票",
+            "張數"
+          ],
+          "rows": []
+        },
+        {
+          "title": "00403A 持股異動",
+          "columns": [
+            "異動",
+            "股票",
+            "張數"
+          ],
+          "rows": []
+        }
+      ],
+      "notes": [
+        "前一交易日資料不作為本日行情；等待公開來源核實。"
+      ],
+      "sources": [
+        {
+          "title": "統一投信資產明細",
+          "url": "https://www.ezmoney.com.tw/ETF/Transaction/PCF"
+        }
+      ],
+      "updated_at": "2026-12-19T07:06:06+08:00"
+    },
+    "margin": {
+      "status": "partial",
+      "summary": "2026-12-18 資料待核",
+      "tables": [
+        {
+          "title": "億元",
+          "columns": [
+            "市場",
+            "前日餘額",
+            "今日餘額",
+            "增減"
+          ],
+          "rows": []
+        }
+      ],
+      "notes": [
+        "前一交易日資料不作為本日行情；等待公開來源核實。"
+      ],
+      "sources": [
+        {
+          "title": "TWSE MI_MARGN",
+          "url": "https://www.twse.com.tw/exchangeReport/MI_MARGN?response=html&selectType=MS"
+        },
+        {
+          "title": "TPEx",
+          "url": "https://www.tpex.org.tw/openapi/"
+        }
+      ],
+      "updated_at": "2026-12-19T07:06:06+08:00"
+    },
+    "ranking": {
+      "status": "partial",
+      "summary": "2026-12-18 資料待核",
+      "tables": [
+        {
+          "title": "上市買超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [],
+          "group": "三大法人合計"
+        },
+        {
+          "title": "上市賣超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [],
+          "group": "三大法人合計"
+        },
+        {
+          "title": "上市買超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [],
+          "group": "外資"
+        },
+        {
+          "title": "上市賣超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [],
+          "group": "外資"
+        },
+        {
+          "title": "上市買超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [],
+          "group": "投信"
+        },
+        {
+          "title": "上市賣超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [],
+          "group": "投信"
+        },
+        {
+          "title": "上櫃買超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [],
+          "group": "三大法人合計"
+        },
+        {
+          "title": "上櫃賣超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [],
+          "group": "三大法人合計"
+        },
+        {
+          "title": "上櫃買超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [],
+          "group": "外資"
+        },
+        {
+          "title": "上櫃賣超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [],
+          "group": "外資"
+        },
+        {
+          "title": "上櫃買超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [],
+          "group": "投信"
+        },
+        {
+          "title": "上櫃賣超前三",
+          "columns": [
+            "名次",
+            "股票",
+            "淨買賣超（張）"
+          ],
+          "rows": [],
+          "group": "投信"
+        }
+      ],
+      "notes": [
+        "前一交易日資料不作為本日行情；等待公開來源核實。"
+      ],
+      "sources": [
+        {
+          "title": "TWSE T86",
+          "url": "https://www.twse.com.tw/zh/trading/foreign/t86.html"
+        },
+        {
+          "title": "TPEx 法人日報",
+          "url": "https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/3itrade/day.html"
+        }
+      ],
+      "updated_at": "2026-12-19T07:06:06+08:00"
+    },
+    "breadth": {
+      "status": "partial",
+      "summary": "2026-12-18 資料待核",
+      "tables": [
+        {
+          "title": "漲跌停家數",
+          "columns": [
+            "市場",
+            "漲停",
+            "跌停",
+            "漲停較前日",
+            "跌停較前日"
+          ],
+          "rows": []
+        },
+        {
+          "title": "上市成交量前三",
+          "columns": [
+            "名次",
+            "代號",
+            "名稱",
+            "張數"
+          ],
+          "rows": []
+        },
+        {
+          "title": "上櫃成交量前三",
+          "columns": [
+            "名次",
+            "代號",
+            "名稱",
+            "張數"
+          ],
+          "rows": []
+        }
+      ],
+      "notes": [
+        "前一交易日資料不作為本日行情；等待公開來源核實。"
+      ],
+      "sources": [
+        {
+          "title": "TWSE",
+          "url": "https://www.twse.com.tw/zh/trading/historical/mi-index.html"
+        },
+        {
+          "title": "TPEx",
+          "url": "https://www.tpex.org.tw/openapi/"
+        }
+      ],
+      "updated_at": "2026-12-19T07:06:06+08:00"
+    },
+    "us": {
+      "status": "partial",
+      "summary": "2026-12-18 資料待核",
+      "tables": [
+        {
+          "title": "美股收盤",
+          "columns": [
+            "代號",
+            "名稱",
+            "收盤（USD）",
+            "漲跌",
+            "漲跌幅",
+            "交易日"
+          ],
+          "rows": []
+        }
+      ],
+      "notes": [
+        "前一交易日資料不作為本日行情；等待公開來源核實。",
+        "Reuters 報導 MU 跌約6.2%，收盤價與其他12檔尚待核，不認定為清單最大跌幅。ANT、SKHY 掛牌身分仍待驗證。"
+      ],
+      "sources": [
+        {
+          "title": "Yahoo Finance",
+          "url": "https://finance.yahoo.com/"
+        },
+        {
+          "title": "Reuters 12/18",
+          "url": "https://www.reuters.com/business/us-stock-futures-dip-chip-rally-pauses-micron-nike-slide-after-results-2026-12-18/"
+        }
+      ],
+      "updated_at": "2026-12-19T07:06:06+08:00"
+    },
+    "watch": {
+      "status": "partial",
+      "summary": "2026-12-18 資料待核",
+      "tables": [
+        {
+          "title": "法人買超觀察",
+          "columns": [
+            "市場",
+            "股票",
+            "淨買超（張）"
+          ],
+          "rows": []
+        }
+      ],
+      "notes": [
+        "前一交易日資料不作為本日行情；等待公開來源核實。"
+      ],
+      "sources": [
+        {
+          "title": "TWSE T86",
+          "url": "https://www.twse.com.tw/zh/trading/foreign/t86.html"
+        },
+        {
+          "title": "TPEx 法人日報",
+          "url": "https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/3itrade/day.html"
+        }
+      ],
+      "updated_at": "2026-12-19T07:06:06+08:00"
+    }
+  }
+}
