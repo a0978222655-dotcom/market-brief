@@ -1,6 +1,6 @@
 {
   "date": "2026-12-18",
-  "generated_at": "2026-12-18T07:04:06.911+08:00",
+  "generated_at": "2026-12-18T09:02:30+08:00",
   "sections": {
     "market": {
       "status": "ok",
@@ -121,10 +121,10 @@
             ],
             [
               "NASDAQ 成交量（股）",
-              "8,365,055,000.00",
+              "8,404,252,000.00",
               "9,740,620,000.00",
-              "-1,375,565,000.00",
-              "-14.12%"
+              "-1,336,368,000.00",
+              "-13.72%"
             ],
             [
               "S&P 500 成交量（股）",
@@ -176,7 +176,7 @@
           "url": "https://www.taifex.com.tw/cht/3/futDailyMarketReport"
         }
       ],
-      "updated_at": "2026-12-18T06:08:45+08:00"
+      "updated_at": "2026-12-18T08:57:12+08:00"
     },
     "institution": {
       "status": "ok",
@@ -237,7 +237,7 @@
           "url": "https://m.esunsec.com.tw/news/instant-detail.aspx?id=%7B428739F2-CF4E-4282-9C7B-152957BECA9F%7D"
         }
       ],
-      "updated_at": "2026-12-18T06:08:45+08:00"
+      "updated_at": "2026-12-18T08:57:12+08:00"
     },
     "themes": {
       "status": "partial",
@@ -478,7 +478,7 @@
           "url": "https://www.tpex.org.tw/openapi/"
         }
       ],
-      "updated_at": "2026-12-18T06:08:45+08:00"
+      "updated_at": "2026-12-18T08:57:12+08:00"
     },
     "ranking": {
       "status": "ok",
@@ -917,7 +917,7 @@
           "url": "https://www.tpex.org.tw/openapi/"
         }
       ],
-      "updated_at": "2026-12-18T06:08:45+08:00"
+      "updated_at": "2026-12-18T08:57:12+08:00"
     },
     "us": {
       "status": "partial",
