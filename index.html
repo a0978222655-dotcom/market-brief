@@ -248,6 +248,33 @@ h2{font-size:20px}
  main{padding:8px}.sheet,.facet{padding:12px}.nav{display:none!important}
 }
 
+
+/* Per-security financial summary */
+#insights .facet>small,.study-datum>small{display:block;line-height:1.6;font-size:12px;margin:4px 0}
+#insights .facet>strong{margin-top:14px}
+#insights .business{margin-top:13px;padding-top:11px;border-top:1px solid var(--line);color:var(--ink)}
+.study-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0}
+.study-datum{border-radius:10px;padding:9px 12px;background:#f4f7fc;min-width:0}
+.study-datum b{font-size:17px;line-height:1.5}
+#insights .pe-line{background:var(--wash);font-weight:650;padding:9px 11px;border-radius:9px;color:#2145b3}
+.rev-line{display:flex;flex-wrap:wrap;align-items:center;gap:5px 11px;font-size:13px;font-weight:600}
+.record{padding:3px 7px;background:var(--wash);color:#2145b3;border-radius:6px}
+.study-table{margin:14px 0 12px;width:100%;table-layout:fixed;white-space:nowrap;font-size:15px}
+.study-table td,.study-table th{padding:11px 5px;overflow-wrap:normal}
+.study-table th{background:#f5f8fd;font-size:13px}
+.study-table th:first-child{width:31%;background:#f5f8fd}
+.study-table tr:last-child td{font-weight:750;background:#f5f8fd}
+#insights .study-source{font-size:13px;line-height:1.6;margin:7px 0}
+.event-load{margin-top:10px;padding:8px 12px;font-size:13px;background:var(--wash);color:var(--accent);font-weight:600}
+.event-load:disabled{cursor:default}
+.event-list:not(:empty){border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
+@media(max-width:450px){
+ .study-datum{padding:7px 8px}.study-datum b{font-size:15px}.study-datum>small{font-size:11px}
+ .study-table td,.study-table th{padding:10px 3px;font-size:13px}
+ .study-table th:first-child{width:29%}
+}
+@media(max-width:365px){.study-table td,.study-table th{font-size:11px}.study-datum b{font-size:14px}}
+
 </style></head><body><header class="mast"><div class="mast-inner">
   <div class="brand">
     <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
@@ -267,7 +294,7 @@ h2{font-size:20px}
 <main><section id="stock-view" hidden aria-labelledby="stock-title">
   <div class="page-head">
     <div><p class="kicker">EQUITY RESEARCH</p><h1 id="stock-title">個股分析</h1></div>
-    <a class="source-link" href="https://finmind.github.io/" target="_blank" rel="noopener noreferrer">資料來源 · FinMind ↗</a>
+    <a class="source-link" href="https://finmind.github.io/" target="_blank" rel="noopener noreferrer">行情與財報 · FinMind ↗</a>
   </div>
   <div class="finder">
     <form id="lookup" role="search" autocomplete="off">
@@ -285,7 +312,7 @@ h2{font-size:20px}
   <div id="watch-start" class="sheet" hidden></div>
   <div id="result" hidden>
     <div id="stock-banner" class="sheet"></div>
-    <div class="block-title"><h2>四面向研究摘要</h2><span>依各項最新可用資料整理</span></div>
+    <div class="block-title"><h2>四面向研究摘要</h2><span>行情與財報採 FinMind，業務與同業資料由 Shioaji 補充</span></div>
     <div id="insights"></div>
     <section class="sheet" id="history-pe">
       <div class="block-title"><h2>五年本益比</h2><span>民國 110–114 年 · 2021–2025</span></div>
@@ -672,17 +699,41 @@ function monthData(rows){
   const map=new Map(),conflict=new Set();
   for(const row of rows){
     const m=num(row.revenue_month),y=num(row.revenue_year),v=num(row.revenue);
-    if(!Number.isInteger(y)||!Number.isInteger(m)||m<1||m>12||v===null||!dayOK(row.date))continue;
+    if(!Number.isInteger(y)||y<2002||!Number.isInteger(m)||m<1||m>12||v===null||!dayOK(row.date))continue;
     const seq=y*12+m;
+    if(seq>yearOf(cutoff)*12+Number(cutoff.slice(5,7)))continue;
     if(map.has(seq)&&map.get(seq).v!==v)conflict.add(seq);
     map.set(seq,{y,m,seq,v});
   }
+  const lastKey=Math.max(...map.keys());
   for(const n of conflict)map.delete(n);
-  const latest=[...map.values()].sort((a,b)=>b.seq-a.seq)[0];
+  const latest=map.get(lastKey);
   if(!latest)return null;
-  return {...latest,yoy:pct(latest.v,map.get(latest.seq-12)?.v),mom:pct(latest.v,map.get(latest.seq-1)?.v)};
+  const ordered=[...map.values()].sort((a,b)=>a.seq-b.seq),firstMonth=ordered[0];
+  const year=ordered.filter(r=>r.y===latest.y),full=year.length===latest.m;
+  const total=full?sum(year.map(r=>r.v)):null;
+  const prior=ordered.slice(0,-1),prevMax=Math.max(...prior.map(r=>r.v));
+  const thisMax=Math.max(...year.slice(0,-1).map(r=>r.v));
+  const contiguous=lastKey-firstMonth.seq+1===ordered.length;
+  let record='未創年內新高';
+  if(!full)record='年內月份不全，紀錄待核';
+  else if(!prior.length)record='只有一期，無法比較';
+  else if(latest.v>=prevMax&&contiguous)record=latest.v>prevMax?'創可查歷史新高':'追平可查歷史最高';
+  else if(latest.m===1)record='年度首月';
+  else if(latest.v>=thisMax)record=latest.v>thisMax?'創年內新高':'追平年內最高';
+  if(!contiguous&&full)record+=' · 歷史缺月';
+  return {...latest,total,record,start:firstMonth.y+'/'+String(firstMonth.m).padStart(2,'0'),
+    yoy:pct(latest.v,map.get(lastKey-12)?.v),mom:pct(latest.v,map.get(lastKey-1)?.v)};
 }
-function investorFlows(rows){
+function yearEarnings(eps,market){
+  const end=eps.at(-1);
+  if(!end)return null;
+  const year=yearOf(end.date),q=end.seq-year*4,periods=eps.filter(x=>yearOf(x.date)===year);
+  const half=market==='興櫃'&&q%2===0&&periods.length===q/2&&periods.every((x,i)=>x.seq===year*4+(i+1)*2);
+  const complete=periods.length===q||half;
+  return {year,label:half?(q===2?'上半年':'全年'):(q===1?'Q1':'Q1–Q'+q),total:complete?sum(periods.map(x=>x.value)):null};
+}
+function investorFlows(rows,bars,count){
   const days=new Map(),keys=['Foreign_Investor','Investment_Trust','Dealer_self','Dealer_Hedging'];
   for(const r of rows){
     if(!dayOK(r.date)||!keys.includes(r.name))continue;
@@ -692,11 +743,50 @@ function investorFlows(rows){
     if(r.name in daily&&daily[r.name]!==a-b)daily[r.name]=null;else daily[r.name]=a-b;
     days.set(r.date,daily);
   }
-  const dates=[...days.keys()].sort().slice(-5);
-  if(!dates.length||dates.some(d=>keys.some(k=>!finite(days.get(d)[k]))))return null;
-  const [foreign,trust,self,hedge]=keys.map(k=>sum(dates.map(d=>days.get(d)[k]))/1000);
-  return {dates,foreign,trust,dealer:self+hedge,total:foreign+trust+self+hedge};
+  const latest=[...days.keys()].sort().at(-1);
+  if(!latest)return null;
+  // A missing session inside a window cannot be replaced with an earlier day.
+  const dates=[...new Set([...days.keys(),...bars.map(b=>b.date).filter(d=>d<=latest)])].sort().slice(-count);
+  if(dates.length!==count||dates.some(d=>keys.some(k=>!finite(days.get(d)?.[k]))))return null;
+  const [foreign,trust,self,hedge]=keys.map(k=>sum(dates.map(d=>days.get(d)[k])));
+  return {dates,foreign:foreign/1000,trust:trust/1000,dealer:(self+hedge)/1000,total:(foreign+trust+self+hedge)/1000};
 }
+function priceRange(bars){
+  if(!bars.length)return null;
+  const end=bars.at(-1).date,from=new Date(end+'T00:00:00Z');
+  from.setUTCFullYear(from.getUTCFullYear()-5);
+  const data=bars.filter(x=>x.date>from.toISOString().slice(0,10));
+  const high=data.reduce((best,b)=>b.hi>best.hi?b:best);
+  const low=data.reduce((best,b)=>b.lo<best.lo?b:best);
+  return {start:data[0].date,end,high,low};
+}
+const shRoot='https://raw.githubusercontent.com/Sinotrade/shioaji-data/main/v1/tw/';
+async function reference(path,signal,force){
+  const url=shRoot+path,hit=cache.get(url);
+  if(!force&&hit?.until>Date.now())return hit.data;
+  const data=await get(new URL(url),7000,signal);
+  if(!data||typeof data!=='object')throw Error('缺少補充資料');
+  if(cache.size>65)cache.delete(cache.keys().next().value);
+  cache.set(url,{data,until:Date.now()+1800000});
+  return data;
+}
+function sectorMetrics(all,id,m){
+  const co=all?.[id];
+  if(!co?.industry_name||!/^20\d\d-\d\d$/.test(co.period))return null;
+  if(m&&co.period!==m.y+'-'+String(m.m).padStart(2,'0'))return null;
+  const market=Object.values(all).filter(r=>['twse','tpex'].includes(r?.market)&&r.period===co.period&&finite(r.yoy_pct)&&r.revenue_last_year_month>0);
+  const group=market.filter(x=>x.industry_name===co.industry_name);
+  if(group.length<3||market.length<50)return null;
+  const median=rows=>{
+    const v=rows.map(r=>r.yoy_pct).sort((a,b)=>a-b),i=Math.floor(v.length/2);
+    return v.length%2?v[i]:(v[i-1]+v[i])/2;
+  };
+  const sector=median(group),benchmark=median(market),diff=sector-benchmark;
+  const breadth=group.filter(x=>x.yoy_pct>0).length;
+  const note=m&&Math.abs(m.v-co.revenue_thousand_twd*1000)<1000&&typeof co.note==='string'?co.note.trim():'';
+  return {sector,benchmark,diff,breadth,size:group.length,coverage:market.length,period:co.period,name:co.industry_name,note};
+}
+
 function technical(bars){
   const ma=n=>bars.length>=n?avg(bars.slice(-n).map(r=>r.close)):null;
   const [m5,m20,m60]=[5,20,60].map(ma),last=bars.at(-1);
@@ -738,17 +828,63 @@ const topics=[
  ['資金動向',/作帳|作賬|買超|賣超|籌碼|卡位|調節|回補|加碼|減碼|換股|成分股|ETF/i,'可用上方三大法人分項交叉檢視，籌碼變動本身無法證實法人買賣動機。'],
  ['行情討論',/股價|漲停|跌停|反彈|飆漲|重挫|價位|均線|大漲|大跌|支撐|壓力區/,'此類報導側重市場價格，可對照近 60 日走勢及成交量，避免把價格變動當成業績變動。']
 ];
-function themeSummary(news){
+let eventJob=null;
+function monthEvents(card,stock){
+  const button=el('button','查近 30 日重要報導','event-load'),out=el('div',null,'event-list');
+  button.type='button';out.setAttribute('aria-live','polite');card.append(button,out);
+  button.onclick=async()=>{
+    if(button.disabled)return;
+    eventJob?.abort();eventJob=new AbortController();const {signal}=eventJob;
+    const dates=Array.from({length:30},(_,i)=>ago(i)),hits=new Map();
+    let checked=0,failed=0,stop=false;
+    const important=/重大訊息|重大投資|擴廠|擴產|增資|減資|庫藏股|併購|合併案|收購|法說|財報|獲利|新高|財測|停工|停產|投產|量產|訂單|接單|合約|簽約|違約|罰款|裁罰|訴訟|專利|合作|處分|股利|配息|資本支出|策略聯盟|人事異動|辭任|下修|上修|澄清|暫停交易|重訊/;
+    button.disabled=true;out.replaceChildren();
+    const worker=async()=>{
+      while(dates.length&&!signal.aborted&&!stop){
+        const day=dates.shift();
+        try{
+          const list=articles(await fm('TaiwanStockNews',stock.id,day,signal),stock);
+          checked++;
+          for(const n of list){
+            if(n.date!==day||!important.test(n.title))continue;
+            const key=norm(n.title).replace(/[^\u4e00-\u9fffA-Z0-9]/g,'').slice(0,19);
+            if(!hits.has(key)||hits.get(key).date<n.date)hits.set(key,n);
+          }
+        }catch(e){if(++failed>=3||/額度|429|402/.test(e.message))stop=true}
+        if(!signal.aborted)button.textContent='查詢中 '+(checked+failed)+' / 30 日';
+      }
+    };
+    await Promise.all([worker(),worker()]);
+    if(signal.aborted)return;
+    const sorted=[...hits.values()].sort((a,b)=>b.date.localeCompare(a.date));
+    const picks=[];
+    for(const x of sorted)if(!picks.some(y=>y.date===x.date))picks.push(x);
+    out.append(el('small',ago(29)+' 至 '+today()+' · 成功查詢 '+checked+'/30 日'+(checked<30?'，部分日期未取得。':'。')));
+    if(!picks.length)out.append(el('p','已查日期內沒有符合條件的報導。'));
+    for(const n of picks.slice(0,5))source(out,n.date+' · '+n.title,n.url);
+    out.append(el('small','按事件關鍵字篩選，最多列 5 日，每日 1 則。正式重訊請查公司公告。'));
+    source(out,'公開資訊觀測站','https://mops.twse.com.tw/mops/');
+    button.textContent=checked===30?'已查近 30 日重要報導':'重試近 30 日查詢';button.disabled=checked===30;
+  };
+}
+function themeSummary(news,sector){
   const headlines=news.slice(0,2);
   const tags=topics.filter(([,re])=>headlines.some(n=>re.test(n.title))).slice(0,2);
   const caption=tags.map(([title])=>title).join('、');
-  const detail=tags.length?tags.map(t=>t[2]):['標題沒有明確的產業關鍵字，請查看原文並核對公司公告。'];
-  const card=facet(3,headlines[0]?.date||'',news.length?caption||'近期公司動態':'暫無可核對的消息',
-    news.length?detail:['近期未取得明確提及此股的新聞，不推測漲跌原因。']);
-  if(headlines.length)card.append(el('small','依新聞標題歸類 · 查看原文'));
-  for(const item of headlines){
-    const a=el('a',item.source+' · '+item.title+' ↗');a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';card.append(a);
-  }
+  const card=facet(3,sector?.period||news[0]?.date||'',sector?sector.name+' · 營收動能':caption||'公司動態',[]);
+  if(sector){
+    const {size,sector:rate,benchmark,diff,breadth,coverage,note}=sector;
+    const comparison=Math.abs(diff)<0.005?'與市場持平':(diff>0?'高於':'低於')+'市場 '+fmt(Math.abs(diff))+' 個百分點';
+    card.append(el('p','同業 '+size+' 家的月營收年增率中位數為 '+sign(rate)+'%，'+comparison+'。其中 '+breadth+' 家年增率為正。'));
+    if(note&&note!=='-')card.append(el('p','公司營收說明｜'+note));
+    card.append(el('small','同月上市櫃有年增率的 '+fmt(coverage,0)+' 家公司，中位數 '+sign(benchmark)+'%。'));
+    source(card,'公開資訊觀測站月營收 · Shioaji 彙整','https://github.com/Sinotrade/shioaji-data/blob/main/v1/tw/revenue/latest.json');
+  }else card.append(el('small','同月可比產業樣本不足，暫不判定族群優勢。'));
+  if(news.length){
+    card.append(el('p',(sector&&caption?caption+'｜':'')+(tags[0]?.[2]||'請核對公司公告與報導內容。')));
+    for(const item of headlines)source(card,item.date.slice(5)+' · '+item.source+' · '+item.title,item.url);
+  }else card.append(el('p','近日未取得明確提及此股的新聞。'));
+  monthEvents(card,selected);
 }
 
 const icons=[
@@ -765,31 +901,87 @@ function facet(i,stamp,headline,lines){
   card.append(h,el('strong',headline));for(const l of lines.filter(Boolean))card.append(el('p',l));
   $('insights').append(card);return card;
 }
+function datum(label,value,sub='',color=''){
+  const d=el('div',null,'study-datum');
+  d.append(el('small',label),el('b',value,color));
+  if(sub)d.append(el('small',sub));
+  return d;
+}
+function studyGrid(host,...blocks){
+  const g=el('div',null,'study-grid');g.append(...blocks);host.append(g);
+}
+function source(host,title,url){
+  const a=el('a',title+' ↗','study-source');a.href=url;a.target='_blank';a.rel='noopener noreferrer';host.append(a);
+}
+function fundamentals(data,bars,eps,ttm,m){
+  const profile=data.business?.code===selected.id?data.business:null;
+  const business=profile?.summary_short||profile?.chain_stage?.stage_name;
+  const card=facet(0,m?m.y+' 年 '+m.m+' 月營收':'營收待補',m?unit(m.v/1e8,' 億元'):'月營收待補',[]);
+  const last=eps.at(-1),annual=yearEarnings(eps,selected.market),range=priceRange(bars);
+  if(m){
+    const row=el('div',null,'rev-line');
+    row.append(el('span',m.record,'record'),el('span',finite(m.yoy)?'YoY '+sign(m.yoy)+'%':'YoY 待核',tone(m.yoy)),el('span',finite(m.mom)?'月增率 '+sign(m.mom)+'%':'月增率待核',tone(m.mom)));
+    card.append(row,el('small','月營收比較自 '+m.start+' 起，僅涵蓋 FinMind 可查期間。'));
+  }
+  card.append(el('p',business?'主要業務｜'+business:'主要業務待核'+(selected.industry?' · 產業分類為'+selected.industry:''),'business'));
+  studyGrid(card,
+    datum(m?m.y+' 年 '+(m.m===1?'1':'1–'+m.m)+' 月累計營收':'累計營收',finite(m?.total)?unit(m.total/1e8,' 億元'):'月份不足'),
+    datum(annual?annual.year+' 年 '+annual.label+' 累計 EPS':'累計 EPS',finite(annual?.total)?unit(annual.total,' 元'):'期數不足'),
+    datum('近五年最高價',unit(range?.high.hi,' 元'),range?.high.date),
+    datum('近五年最低價',unit(range?.low.lo,' 元'),range?.low.date)
+  );
+  const pe=lastStats;
+  card.append(el('p','110–114 年高低 PE 均值之平均　'+unit(pe.mid,' 倍')+'（'+pe.count+'/5 年）','pe-line'));
+  if(last)card.append(el('small',last.date+' 當期 EPS '+unit(last.value,' 元')+' · 近四季合計 '+unit(ttm,' 元')));
+  if(range)card.append(el('small','未還原日內高低價 · '+range.start+' 至 '+range.end+' 可用交易日'));
+  if(business)source(card,'Shioaji 公司資料'+(profile.as_of?' · '+profile.as_of:'')+'（AI 整理）','https://github.com/Sinotrade/shioaji-data/blob/main/v1/tw/companies/'+selected.id+'.md');
+  else source(card,'公開資訊觀測站查公司資料','https://mops.twse.com.tw/mops/');
+}
+function chips(rows,bars){
+  const a=investorFlows(rows,bars,5),b=investorFlows(rows,bars,20),last=(a||b)?.dates.at(-1);
+  const card=facet(1,last?'截至 '+last:'資料待核',a&&b?Math.sign(a.total)*Math.sign(b.total)<0?'近 5 日與 20 日買賣方向相反':a.total&&b.total?'兩個期間皆為淨'+(a.total>0?'買超':'賣超'):'法人淨買賣超':'法人淨買賣超',[]);
+  const table=el('table',null,'study-table'),head=el('thead'),body=el('tbody'),tr=el('tr');
+  for(const title of ['法人（張）','近 5 日','近 20 日'])tr.append(el('th',title));
+  table.setAttribute('aria-label','三大法人買賣超張數');head.append(tr);
+  for(const [k,name] of [['foreign','外資'],['trust','投信'],['dealer','自營商'],['total','合計']]){
+    const row=el('tr');row.append(el('td',name));
+    for(const period of [a,b]){
+      const n=period?.[k];
+      row.append(el('td',finite(n)?wholeLots.format(n):'—',tone(n)));
+    }
+    body.append(row);
+  }
+  table.append(head,body);card.append(table);
+  for(const [n,item] of [[5,a],[20,b]]){
+    card.append(el('small',n+' 日｜'+(item?item.dates[0]+' 至 '+item.dates.at(-1):'交易日或法人明細不足')));
+  }
+  if(a){
+    const largest=['foreign','trust','dealer'].sort((x,y)=>Math.abs(a[y])-Math.abs(a[x]))[0];
+    const label={foreign:'外資',trust:'投信',dealer:'自營商'}[largest];
+    if(a[largest])card.append(el('p','近 5 日以'+label+'淨'+(a[largest]>0?'買超':'賣超')+'幅度最大。'+(a.foreign*a.trust<0?'外資與投信方向分歧。':a.foreign*a.trust>0?'外資與投信同步'+(a.foreign>0?'買超':'賣超')+'。':'')));
+  }
+  card.append(el('small','外資不含外資自營商，自營商含自行買賣及避險。按股數加總再四捨五入到整張，各欄相加可能有尾差。'));
+}
+function moving(bars){
+  const v=technical(bars);
+  if(!v){facet(2,'','技術指標待補',['尚無有效成交日，無法計算均線。']);return}
+  const close=v.last.close;
+  const line=(name,ma)=>{
+    const diff=pct(close,ma);
+    return datum(name,unit(ma,' 元'),!finite(diff)?'交易日不足':Math.abs(diff)<1e-8?'收盤與均線相同':(diff>0?'收盤高於均線 ':'收盤低於均線 ')+fmt(Math.abs(diff))+'%',tone(diff));
+  };
+  const card=facet(2,v.last.date,v.trend,[]);
+  studyGrid(card,line('5MA · 週線',v.m5),line('20MA · 月線',v.m20));
+  card.append(el('p','收盤 '+unit(close,' 元')+' · 60MA '+unit(v.m60,' 元')),
+    el('small',(v.vol?'成交量為前 5 日均量的 '+fmt(v.vol)+' 倍。':'')+'均線採未還原日收盤價，除權息或分割可能影響比較。'));
+}
 function research(data,bars,eps,ttm,news){
   $('insights').replaceChildren();
-  const m=monthData(data.revenue||[]),e=eps.at(-1);
-  const growth=m?[finite(m.yoy)?'年增率 '+sign(m.yoy)+'%':'',finite(m.mom)?'月增率 '+sign(m.mom)+'%':''].filter(Boolean).join(' · '):'';
-  facet(0,m?m.y+' / '+m.m+' 月':e?.date||'',m?'月營收 '+unit(m.v/1e8,' 億元'):e?'最新一期 EPS '+unit(e.value,' 元'):'財務資料待補',[
-    growth,e?'截至 '+e.date+'，當期 EPS '+unit(e.value,' 元')+(finite(ttm)?'，近四季合計 '+unit(ttm,' 元')+'。':'，尚缺連續四季資料。'):'尚無可核對的單季 EPS。',
-    !m?'月營收資料未取得。':finite(m.yoy)&&finite(m.mom)?(m.yoy>0&&m.mom>0?'營收高於去年同期與上月。':m.yoy<0&&m.mom<0?'營收低於去年同期與上月。':m.yoy>0&&m.mom<0?'較去年同期成長，但較上月回落。':m.yoy<0&&m.mom>0?'較上月回升，仍低於去年同期。':''):''
-  ]);
-  const f=investorFlows(data.flows||[]);
-  if(f){
-    const net=x=>x>0?'買超':x<0?'賣超':'持平';
-    facet(1,f.dates[0]+' 至 '+f.dates.at(-1).slice(5),'近 '+f.dates.length+' 日合計'+net(f.total)+' '+fmt(Math.abs(f.total),2)+' 張',[
-      '外資 '+sign(f.foreign)+' 張 · 投信 '+sign(f.trust)+' 張 · 自營 '+sign(f.dealer)+' 張',
-      f.foreign*f.trust<0?'外資與投信方向分歧。':f.foreign*f.trust>0?'外資與投信同步'+net(f.foreign)+'。':'',
-      '按已公布交易日累計。外資不含外資自營商，自營含避險與自行買賣。'
-    ]);
-  }else facet(1,'','法人資料待補',['近期各類法人買賣股數不完整，暫不計算合計。']);
-  const v=technical(bars);
-  if(v)facet(2,v.last.date,v.trend,[
-    '5 日 '+fmt(v.m5)+' · 20 日 '+fmt(v.m20)+' · 60 日 '+fmt(v.m60),
-    (finite(v.bias)?'收盤較 20 日均價 '+sign(v.bias)+'%。':'交易日不足，暫無 20 日乖離率。')+(v.vol?'成交量為前 5 日均量的 '+fmt(v.vol)+' 倍。':''),
-    '採未還原日線，除權息或分割可能影響比較。'
-  ]);
-  else facet(2,'','技術指標待補',['尚無有效成交日，無法計算均線。']);
-  themeSummary(news);
+  const m=monthData(data.revenue||[]);
+  fundamentals(data,bars,eps,ttm,m);
+  chips(data.flows||[],bars);
+  moving(bars);
+  themeSummary(news,sectorMetrics(data.peer,selected.id,m));
 }
 
 function spark(host,bars){
@@ -940,7 +1132,7 @@ async function headlines(stock,signal,force){
 async function selectStock(item,force=false){
   if(!codeOK(item.id))return;
   hideList();query.blur();
-  cutoff=today();
+  eventJob?.abort();cutoff=today();
   const stock=markets.get(item.id)||item,id=stock.id;
   query.value=(id+' '+stock.name).trim();$('erase').hidden=false;
   if(!pending)remember();
@@ -951,12 +1143,14 @@ async function selectStock(item,force=false){
   const jobs=[
     ['quotes','日線','TaiwanStockPrice',id,first],
     ['eps','EPS','TaiwanStockFinancialStatements',id,first],
-    ['flows','法人','TaiwanStockInstitutionalInvestorsBuySell',id,ago(32)],
-    ['revenue','營收','TaiwanStockMonthRevenue',id,ago(480)],
+    ['flows','法人','TaiwanStockInstitutionalInvestorsBuySell',id,ago(85)],
+    ['revenue','營收','TaiwanStockMonthRevenue',id,'2002-02-01'],
     ['dividends','股利','TaiwanStockDividend',id,'2020-01-01'],
     ['splits','分割','TaiwanStockSplitPrice',null,first],
     ['par','面額','TaiwanStockParValueChange',null,first],
-    ['news','新聞']
+    ['news','新聞'],
+    ['business','公司業務','companies/json/'+id+'.json'],
+    ['peer','同業營收','revenue/latest.json']
   ];
   let done=0;
   const stats={},errors=[];
@@ -964,7 +1158,9 @@ async function selectStock(item,force=false){
   progress();
   async function fetchPart([key,label,dataset,code,start]){
     try{
-      stats[key]=key==='news'?await headlines(stock,signal,force):await fm(dataset,code,start,signal,force);
+      if(key==='business'||key==='peer'){
+        stats[key]=await reference(dataset,signal,force);
+      }else stats[key]=key==='news'?await headlines(stock,signal,force):await fm(dataset,code,start,signal,force);
     }catch(err){errors.push({label,reason:err.message})}
     if(!signal.aborted){done++;progress()}
   }
@@ -991,7 +1187,7 @@ async function selectStock(item,force=false){
       const grouped=new Map();
       for(const {label,reason} of errors)grouped.set(reason,[...(grouped.get(reason)||[]),label]);
       const description=Array.from(grouped,([why,labels])=>labels.join('、')+'（'+why+'）').join('；');
-      message('FinMind 未取得：'+description+'。','warn');
+      message('未取得資料｜'+description+'。','warn');
       const retry=el('button','重新查詢');retry.type='button';retry.onclick=()=>selectStock(info,true);$('lookup-status').append(' ',retry);
     }else message('');
   }catch{
@@ -1002,7 +1198,7 @@ async function selectStock(item,force=false){
 }
 $('erase').onclick=()=>{
   if(!pending)remember();
-  pending?.abort();pending=null;selected=null;lastStats=null;query.value='';hideList();
+  eventJob?.abort();pending?.abort();pending=null;selected=null;lastStats=null;query.value='';hideList();
   $('result').hidden=true;$('calculator').hidden=false;message('');resetCalc(true);startList();query.focus();
 };
 function page(){
