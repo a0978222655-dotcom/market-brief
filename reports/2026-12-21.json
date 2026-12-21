@@ -1,6 +1,6 @@
 {
   "date": "2026-12-21",
-  "generated_at": "2026-12-21T08:00:48+08:00",
+  "generated_at": "2026-12-21T08:41:44+08:00",
   "sections": {
     "market": {
       "status": "ok",
@@ -180,7 +180,7 @@
           "url": "https://tw.news.yahoo.com/%E7%A7%91%E6%8A%80%E8%82%A1%E9%A0%98%E6%BC%B2%E7%BE%8E%E8%82%A1%E9%80%A3%E4%B8%89%E7%B4%85-%E9%81%93%E7%93%8A%E9%A3%86%E9%80%BE600%E9%BB%9E-%E9%82%A3%E6%8C%87%E6%BC%B2468%E9%BB%9E-%E7%BE%8E%E5%85%89%E5%8F%8D%E8%B7%8C6-222200231.html"
         }
       ],
-      "updated_at": "2026-12-21T07:58:52+08:00"
+      "updated_at": "2026-12-21T08:40:24+08:00"
     },
     "institution": {
       "status": "ok",
@@ -237,7 +237,7 @@
           "url": "https://m.esunsec.com.tw/news/instant-detail.aspx?id=%7B428739F2-CF4E-4282-9C7B-152957BECA9F%7D"
         }
       ],
-      "updated_at": "2026-12-21T07:58:52+08:00"
+      "updated_at": "2026-12-21T08:40:24+08:00"
     },
     "themes": {
       "status": "partial",
@@ -489,7 +489,7 @@
           "url": "https://www.tpex.org.tw/openapi/"
         }
       ],
-      "updated_at": "2026-12-21T07:58:52+08:00"
+      "updated_at": "2026-12-21T08:40:24+08:00"
     },
     "ranking": {
       "status": "ok",
@@ -819,7 +819,7 @@
           "url": "https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/3itrade/day.html"
         }
       ],
-      "updated_at": "2026-12-21T07:58:52+08:00"
+      "updated_at": "2026-12-21T08:40:24+08:00"
     },
     "breadth": {
       "status": "ok",
@@ -928,7 +928,7 @@
           "url": "https://www.tpex.org.tw/openapi/"
         }
       ],
-      "updated_at": "2026-12-21T07:58:52+08:00"
+      "updated_at": "2026-12-21T08:40:24+08:00"
     },
     "us": {
       "status": "partial",
