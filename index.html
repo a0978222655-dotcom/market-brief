@@ -570,7 +570,7 @@ $('lookup').onsubmit=e=>{
   query.focus();message(matches.length?'請從下方選擇個股。':'請確認股票名稱，或輸入四碼代號。','warn');
 };
 function quick(){
-  const host=$('quick');host.replaceChildren(el('span',recents.length?'最近查詢':'快速查詢'));
+  const host=$('quick');host.replaceChildren(el('span',recents.length>=3?'最近查詢':'快速查詢'));
   const ids=Array.from(new Set([...recents,'2330','3037','2454'])).slice(0,3);
   ids.forEach(id=>{
     const b=el('button',id+' '+(markets.get(id)?.name||''));b.type='button';
@@ -717,13 +717,35 @@ function articles(rows,stock){
   }
   return results.sort((a,b)=>b.date.localeCompare(a.date));
 }
+// Use only the displayed headlines for themes. Distinguish market commentary from reported operations.
 const topics=[
- ['先進製程',/先進製程|奈米|晶圓|光刻|EUV/i],['封裝與載板',/CoWoS|封裝|ABF|載板|PCB/i],
- ['記憶體',/DRAM|NAND|HBM|記憶體/i],['AI 與算力',/人工智慧|AI|伺服器|資料中心|算力/i],
- ['光通訊',/光通訊|矽光子|光模組|CPO/i],['電力與散熱',/電力|散熱|液冷|電源/],
- ['接單與產能',/訂單|擴產|產能|出貨|建廠/],['營運與財報',/法說|財報|營收|獲利|EPS|毛利/i],
- ['股利政策',/股利|除權|除息|配息/],['資本與投資',/投資|增資|併購|收購/]
+ ['先進製程',/先進製程|奈米|晶圓|光刻|EUV/i,'製程進度要和量產時點、良率及折舊費用一起看。'],
+ ['封裝與載板',/CoWoS|封裝|ABF|載板|PCB|電路板/i,'留意高階產品占比與產能利用率，並核對新產線何時開始貢獻營收。'],
+ ['記憶體',/DRAM|NAND|HBM|記憶體/i,'現貨價、合約價與庫存週轉速度會影響毛利，宜分開檢視。'],
+ ['AI 與算力',/人工智慧|\bAI\b|伺服器|資料中心|算力|輝達|NVIDIA/i,'可對照客戶資本支出、訂單交付時間和月營收，確認需求是否已轉成出貨。'],
+ ['光通訊',/光通訊|矽光子|光模組|CPO/i,'先確認產品處於送樣、認證或量產階段，再對照實際出貨。'],
+ ['電力與散熱',/電力|散熱|液冷|電源/,'關注新產品出貨占比、單價及毛利率的變化。'],
+ ['供需與產能',/訂單|擴產|產能|出貨|建廠|缺貨|漲價|供不應求|供需|報價/,'產業供需消息仍需對照這家公司的接單、售價及實際出貨。'],
+ ['營運與財報',/法說|財報|營收|獲利|EPS|毛利|展望/i,'可把月營收增速和單季 EPS 對照，並確認毛利率與業外損益的影響。'],
+ ['股利政策',/股利|除權|除息|配息|配股/,'留意股東會決議及除權息日期，區分現金與股票股利。'],
+ ['資本與投資',/投資案|增資|併購|收購|資本支出/,'可核對投資金額、資金來源與預期完工日期，評估折舊或股本變動。'],
+ ['法人評價',/目標價|調升|調降|上修|下修|評等|喊價|喊上|喊.*元|外資報告|高盛|摩根士丹利/,'券商評價取決於預估 EPS 與採用倍數，可用下方情境表分別調整這兩個假設。'],
+ ['資金動向',/作帳|作賬|買超|賣超|籌碼|卡位|調節|回補|加碼|減碼|換股|成分股|ETF/i,'可用上方三大法人分項交叉檢視，籌碼變動本身無法證實法人買賣動機。'],
+ ['行情討論',/股價|漲停|跌停|反彈|飆漲|重挫|價位|均線|大漲|大跌|支撐|壓力區/,'此類報導側重市場價格，可對照近 60 日走勢及成交量，避免把價格變動當成業績變動。']
 ];
+function themeSummary(news){
+  const headlines=news.slice(0,2);
+  const tags=topics.filter(([,re])=>headlines.some(n=>re.test(n.title))).slice(0,2);
+  const caption=tags.map(([title])=>title).join('、');
+  const detail=tags.length?tags.map(t=>t[2]):['標題沒有明確的產業關鍵字，請查看原文並核對公司公告。'];
+  const card=facet(3,headlines[0]?.date||'',news.length?caption||'近期公司動態':'暫無可核對的消息',
+    news.length?detail:['近期未取得明確提及此股的新聞，不推測漲跌原因。']);
+  if(headlines.length)card.append(el('small','依新聞標題歸類 · 查看原文'));
+  for(const item of headlines){
+    const a=el('a',item.source+' · '+item.title+' ↗');a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';card.append(a);
+  }
+}
+
 const icons=[
  'M3 21h18M5 17v-6h3v6M11 17V7h3v10M17 17V3h3v14',
  'M4 7h16M4 12h12M4 17h16M8 4v6m4-1v6m4-1v6',
@@ -762,13 +784,8 @@ function research(data,bars,eps,ttm,news){
     '採未還原日線，除權息或分割可能影響比較。'
   ]);
   else facet(2,'','技術指標待補',['尚無有效成交日，無法計算均線。']);
-  const tags=topics.filter(([,re])=>news.some(n=>re.test(n.title))).slice(0,3).map(t=>t[0]);
-  const card=facet(3,news[0]?.date||'',news.length?tags.join('、')||'近期公司動態':'暫無可核對的消息',news.length?['依新聞標題歸類，點選查看來源。']:['近期未取得明確提及此股的新聞，不推測漲跌原因。']);
-  for(const item of news.slice(0,2)){
-    const a=el('a',item.source+' · '+item.title+' ↗');a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';card.append(a);
-  }
+  themeSummary(news);
 }
-
 
 function spark(host,bars){
   const data=bars.slice(-60);
@@ -834,7 +851,7 @@ function showPE(s){
   wrap.append(table);host.append(wrap);
 }
 // Each stock has its own temporary assumptions. Redrawing the projections never replaces a focused input.
-const scenarios=$('scenarios'),fields=[],grid=[],captions=[],headers=['預估年度','預估 EPS','目前 PE','低 PE','均值平均','高 PE','自訂 PE'];
+const scenarios=$('scenarios'),fields=[],grid=[],captions=[],headers=['預估年度','預估 EPS','目前 PE','低 PE','高低平均 PE','高 PE','自訂 PE'];
 const header=el('div',null,'sc-row sc-head');
 headers.forEach((v,i)=>{
   const block=el('div',v,i===4?'mid':'');const detail=el('small');
@@ -943,7 +960,7 @@ async function selectStock(item,force=false){
   async function fetchPart([key,label,dataset,code,start]){
     try{
       stats[key]=key==='news'?await headlines(stock,signal,force):await fm(dataset,code,start,signal,force);
-    }catch(err){errors.push(label+'（'+err.message+'）')}
+    }catch(err){errors.push({label,reason:err.message})}
     if(!signal.aborted){done++;progress()}
   }
   try{
@@ -966,7 +983,10 @@ async function selectStock(item,force=false){
     banner(info,bars);research(stats,bars,eps,ttm,stats.news||[]);showPE(pe);
     $('result').hidden=false;
     if(errors.length){
-      message('FinMind 未取得：'+(errors.length===jobs.length?'所有資料（'+errors[0].split('（')[1]:errors.join('、'))+'。','warn');
+      const grouped=new Map();
+      for(const {label,reason} of errors)grouped.set(reason,[...(grouped.get(reason)||[]),label]);
+      const description=Array.from(grouped,([why,labels])=>labels.join('、')+'（'+why+'）').join('；');
+      message('FinMind 未取得：'+description+'。','warn');
       const retry=el('button','重新查詢');retry.type='button';retry.onclick=()=>selectStock(info,true);$('lookup-status').append(' ',retry);
     }else message('');
   }catch{
