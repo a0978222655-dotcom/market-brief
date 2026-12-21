@@ -1,0 +1,373 @@
+{
+  "date": "2026-12-22",
+  "generated_at": "2026-12-22T07:03:13+08:00",
+  "sections": {
+    "market": {
+      "status": "partial",
+      "summary": "美股 12/21 收盤四大指數；台股、ADR、夜盤及量額待核。",
+      "tables": [
+        {
+          "title": "指數與個股",
+          "columns": [
+            "名稱",
+            "交易日",
+            "收盤",
+            "漲跌",
+            "漲跌幅"
+          ],
+          "rows": [
+            [
+              "DJI",
+              "2026-12-21",
+              "49,799.83",
+              "+225.20",
+              "+0.45%"
+            ],
+            [
+              "NASDAQ",
+              "2026-12-21",
+              "25,017.28",
+              "+129.10",
+              "+0.52%"
+            ],
+            [
+              "S&P 500",
+              "2026-12-21",
+              "7,349.16",
+              "+47.83",
+              "+0.66%"
+            ],
+            [
+              "SOX",
+              "2026-12-21",
+              "10,125.62",
+              "-68.79",
+              "-0.67%"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "本輪尚未取得可核實的當日資料，待官方採集流程補齊。"
+      ],
+      "sources": [
+        {
+          "title": "TWSE",
+          "url": "https://www.twse.com.tw/zh/trading/historical/mi-index.html"
+        },
+        {
+          "title": "TAIFEX",
+          "url": "https://www.taifex.com.tw/cht/3/futDailyMarketReport"
+        },
+        {
+          "title": "Yahoo Finance",
+          "url": "https://finance.yahoo.com/"
+        },
+        {
+          "title": "FRED",
+          "url": "https://fred.stlouisfed.org/series/NASDAQSOX"
+        },
+        {
+          "title": "TWSE 指數歷史",
+          "url": "https://www.twse.com.tw/indicesReport/MI_5MINS_HIST?response=html"
+        },
+        {
+          "title": "四大指數收盤",
+          "url": "https://tw.news.yahoo.com/%E7%A7%91%E6%8A%80%E8%82%A1%E9%A0%98%E6%BC%B2%E7%BE%8E%E8%82%A1%E9%80%A3%E4%B8%89%E7%B4%85-%E9%81%93%E7%93%8A%E9%A3%86%E9%80%BE600%E9%BB%9E-%E9%82%A3%E6%8C%87%E6%BC%B2468%E9%BB%9E-%E7%BE%8E%E5%85%89%E5%8F%8D%E8%B7%8C6-222200231.html"
+        },
+        {
+          "title": "12/21 美股收盤",
+          "url": "https://ceoeconomy.com/article/nyse-market-close-2026-12-21"
+        },
+        {
+          "title": "12/21 市場報導",
+          "url": "https://invezz.com/news/2026/12/21/sp-500-rises-for-fourth-session-as-tech-stocks-lead-holiday-week-rally/"
+        }
+      ],
+      "updated_at": "2026-12-22T07:03:13+08:00"
+    },
+    "institution": {
+      "status": "partial",
+      "summary": "12/21 最新交易資料待核，未沿用舊日行情。",
+      "tables": [],
+      "notes": [
+        "本輪尚未取得可核實的當日資料，待官方採集流程補齊。"
+      ],
+      "sources": [
+        {
+          "title": "TWSE BFI82U",
+          "url": "https://www.twse.com.tw/fund/BFI82U?response=html"
+        },
+        {
+          "title": "TPEx",
+          "url": "https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/summary/day.html"
+        },
+        {
+          "title": "玉山證券原始金額轉載",
+          "url": "https://m.esunsec.com.tw/news/instant-detail.aspx?id=%7B428739F2-CF4E-4282-9C7B-152957BECA9F%7D"
+        }
+      ],
+      "updated_at": "2026-12-22T07:03:13+08:00"
+    },
+    "themes": {
+      "status": "partial",
+      "summary": "美股主要指數連四日上漲，半導體相對弱勢。",
+      "tables": [
+        {
+          "title": "新聞與消息",
+          "columns": [
+            "日期",
+            "題材",
+            "重點"
+          ],
+          "rows": [
+            [
+              "2026-12-21",
+              "美股",
+              "大型科技及成長股支撐指數，半導體則走弱；市場關注 AI 投資支出與出口管制。"
+            ],
+            [
+              "2026-12-21",
+              "美光",
+              "媒體報導 Argus 下調目標價，記憶體族群需留意需求預期變化。"
+            ],
+            [
+              "2026-12-21",
+              "Anthropic",
+              "納入 Nasdaq-100 首日收跌，個別跌幅原因仍待核。"
+            ],
+            [
+              "2026-12-10",
+              "美國 CPI",
+              "11 月消費者物價年增 3.7%。"
+            ],
+            [
+              "2026-12-09",
+              "FOMC",
+              "聯準會升息 1 碼，聯邦基金利率目標區間升至 4.00% 至 4.25%。"
+            ],
+            [
+              "2026-12-04",
+              "非農就業",
+              "11 月非農就業減少 6,000 人，失業率 4.0%。"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "本輪尚未取得可核實的當日資料，待官方採集流程補齊。"
+      ],
+      "sources": [
+        {
+          "title": "美光財報",
+          "url": "https://micron.gcs-web.com/news-releases/news-release-details/micron-technology-inc-reports-record-results-first-quarter"
+        },
+        {
+          "title": "Nasdaq 指數調整",
+          "url": "https://www.nasdaq.com/press-release/nasdaq-announces-annual-reconstitution-nasdaq-100-indexr-2026-12-12"
+        },
+        {
+          "title": "ANT 與指數買盤",
+          "url": "https://udn.com/news/story/12806/9951043"
+        },
+        {
+          "title": "美光法說與股價反應",
+          "url": "https://ec.ltn.com.tw/article/breakingnews/5678256"
+        },
+        {
+          "title": "Fed",
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
+        },
+        {
+          "title": "BLS 消費者物價",
+          "url": "https://www.bls.gov/news.release/archives/cpi_12102026.htm"
+        },
+        {
+          "title": "BLS 就業",
+          "url": "https://www.bls.gov/news.release/archives/empsit_12042026.pdf"
+        },
+        {
+          "title": "12/21 美股收盤",
+          "url": "https://ceoeconomy.com/article/nyse-market-close-2026-12-21"
+        },
+        {
+          "title": "12/21 市場報導",
+          "url": "https://invezz.com/news/2026/12/21/sp-500-rises-for-fourth-session-as-tech-stocks-lead-holiday-week-rally/"
+        }
+      ],
+      "updated_at": "2026-12-22T07:03:13+08:00"
+    },
+    "etf": {
+      "status": "partial",
+      "summary": "12/21 最新交易資料待核，未沿用舊日行情。",
+      "tables": [],
+      "notes": [
+        "本輪尚未取得可核實的當日資料，待官方採集流程補齊。"
+      ],
+      "sources": [
+        {
+          "title": "統一投信資產明細",
+          "url": "https://www.ezmoney.com.tw/ETF/Transaction/PCF"
+        }
+      ],
+      "updated_at": "2026-12-22T07:03:13+08:00"
+    },
+    "margin": {
+      "status": "partial",
+      "summary": "12/21 最新交易資料待核，未沿用舊日行情。",
+      "tables": [],
+      "notes": [
+        "本輪尚未取得可核實的當日資料，待官方採集流程補齊。"
+      ],
+      "sources": [
+        {
+          "title": "TWSE MI_MARGN",
+          "url": "https://www.twse.com.tw/exchangeReport/MI_MARGN?response=html&selectType=MS"
+        },
+        {
+          "title": "TPEx",
+          "url": "https://www.tpex.org.tw/openapi/"
+        }
+      ],
+      "updated_at": "2026-12-22T07:03:13+08:00"
+    },
+    "ranking": {
+      "status": "partial",
+      "summary": "12/21 最新交易資料待核，未沿用舊日行情。",
+      "tables": [],
+      "notes": [
+        "本輪尚未取得可核實的當日資料，待官方採集流程補齊。"
+      ],
+      "sources": [
+        {
+          "title": "TWSE T86",
+          "url": "https://www.twse.com.tw/zh/trading/foreign/t86.html"
+        },
+        {
+          "title": "TPEx 法人日報",
+          "url": "https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/3itrade/day.html"
+        }
+      ],
+      "updated_at": "2026-12-22T07:03:13+08:00"
+    },
+    "breadth": {
+      "status": "partial",
+      "summary": "12/21 最新交易資料待核，未沿用舊日行情。",
+      "tables": [],
+      "notes": [
+        "本輪尚未取得可核實的當日資料，待官方採集流程補齊。"
+      ],
+      "sources": [
+        {
+          "title": "TWSE",
+          "url": "https://www.twse.com.tw/zh/trading/historical/mi-index.html"
+        },
+        {
+          "title": "TPEx",
+          "url": "https://www.tpex.org.tw/openapi/"
+        }
+      ],
+      "updated_at": "2026-12-22T07:03:13+08:00"
+    },
+    "us": {
+      "status": "partial",
+      "summary": "12/21 指定13檔中僅5檔取得收盤報導，不能判定最大漲跌。",
+      "tables": [
+        {
+          "title": "美股收盤",
+          "columns": [
+            "代號",
+            "名稱",
+            "收盤（USD）",
+            "漲跌",
+            "漲跌幅",
+            "交易日"
+          ],
+          "rows": [
+            [
+              "ANT",
+              "Anthropic",
+              "148.50",
+              "-6.57",
+              "-4.24%",
+              "2026-12-21"
+            ],
+            [
+              "GOOGL",
+              "Alphabet",
+              "290.16",
+              "+7.67",
+              "+2.72%",
+              "2026-12-21"
+            ],
+            [
+              "AVGO",
+              "Broadcom",
+              "399.79",
+              "+8.74",
+              "+2.24%",
+              "2026-12-21"
+            ],
+            [
+              "AMZN",
+              "Amazon",
+              "269.62",
+              "+5.24",
+              "+1.98%",
+              "2026-12-21"
+            ],
+            [
+              "AMD",
+              "AMD",
+              "504.94",
+              "-7.90",
+              "-1.54%",
+              "2026-12-21"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "本輪尚未取得可核實的當日資料，待官方採集流程補齊。",
+        "其餘 MU、SKHY、SNDK、NVDA、LITE、META、INTC、AAPL 待核；不得以部分樣本判定極值。"
+      ],
+      "sources": [
+        {
+          "title": "Yahoo Finance",
+          "url": "https://finance.yahoo.com/"
+        },
+        {
+          "title": "Nasdaq 指數調整",
+          "url": "https://www.nasdaq.com/press-release/nasdaq-announces-annual-reconstitution-nasdaq-100-indexr-2026-12-12"
+        },
+        {
+          "title": "ANT 與指數買盤",
+          "url": "https://udn.com/news/story/12806/9951043"
+        },
+        {
+          "title": "美光法說與股價反應",
+          "url": "https://ec.ltn.com.tw/article/breakingnews/5678256"
+        },
+        {
+          "title": "12/21 美股收盤",
+          "url": "https://ceoeconomy.com/article/nyse-market-close-2026-12-21"
+        },
+        {
+          "title": "12/21 市場報導",
+          "url": "https://invezz.com/news/2026/12/21/sp-500-rises-for-fourth-session-as-tech-stocks-lead-holiday-week-rally/"
+        }
+      ],
+      "updated_at": "2026-12-22T07:03:13+08:00"
+    },
+    "watch": {
+      "status": "partial",
+      "summary": "12/21 最新交易資料待核，未沿用舊日行情。",
+      "tables": [],
+      "notes": [
+        "本輪尚未取得可核實的當日資料，待官方採集流程補齊。"
+      ],
+      "sources": [],
+      "updated_at": "2026-12-22T07:03:13+08:00"
+    }
+  }
+}
