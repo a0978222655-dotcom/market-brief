@@ -95,6 +95,7 @@ h2{font-size:20px}
 #quick{gap:7px;flex-wrap:wrap}
 #quick button{border-radius:8px;padding:4px 9px;font-size:12px;color:#294670;font-weight:550}
 #lookup-status:not(:empty),#calc-warn:not(:empty){font-size:13px;margin-top:12px}
+#lookup-status .request-meta{display:block;font-size:12px;line-height:1.6;margin-top:6px;color:#516582;font-variant-numeric:tabular-nums}
 #lookup-status button{padding:5px 9px;font-size:13px;color:var(--accent)}
 #lookup-status.busy:before{content:"";display:inline-block;border-radius:50%;border:2px solid #bdcdf8;border-top-color:var(--accent);animation:mbspin .8s linear infinite;vertical-align:-2px;width:12px;height:12px;margin-right:7px}
 @keyframes mbspin{to{transform:rotate(360deg)}}
@@ -490,7 +491,14 @@ async function get(url,ms,signal){
   const timer=setTimeout(stop,ms);
   try{
     const r=await fetch(url,{signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
-    if(!r.ok)throw Error('HTTP '+r.status);
+    if(!r.ok){
+      if(url.hostname==='api.finmindtrade.com'){
+        let msg='';
+        if(r.status===403)try{msg=(await r.json()).msg}catch{}
+        checkLimit(r.status,msg,r.headers?.get('Retry-After'));
+      }
+      throw Error('HTTP '+r.status);
+    }
     return await r.json();
   }catch(e){
     if(e.name==='AbortError')throw Error('連線逾時');
@@ -499,31 +507,145 @@ async function get(url,ms,signal){
     throw e;
   }finally{clearTimeout(timer);signal?.removeEventListener('abort',stop)}
 }
-async function fm(dataset,id,start,signal,force=false){
+// Device-only FinMind cache. Keep exact news dates, share market events across stocks.
+const minute=60000,dayMs=1440*minute,usage=new WeakMap(),limitKey='market-brief:fm-pause:v1';
+let dbReady,localPause=null;
+function deviceDB(){
+  if(!dbReady)dbReady=new Promise(resolve=>{
+    const timer=setTimeout(()=>resolve(null),1500);
+    const finish=db=>{clearTimeout(timer);resolve(db)};
+    try{
+      const req=indexedDB.open('market-brief-research',1);
+      req.onupgradeneeded=()=>req.result.createObjectStore('fm').createIndex('time','at');
+      req.onsuccess=()=>{
+        const db=req.result;
+        db.onversionchange=()=>db.close();
+        finish(db);
+      };
+      req.onerror=req.onblocked=()=>finish(null);
+    }catch{finish(null)}
+  });
+  return dbReady;
+}
+async function saved(key){
+  const hit=cache.get(key);
+  if(hit?.until>Date.now())return hit;
+  const db=await deviceDB();
+  if(!db)return hit;
+  return new Promise(resolve=>{
+    const timer=setTimeout(()=>resolve(hit),1000);
+    const finish=v=>{clearTimeout(timer);resolve(v)};
+    try{
+      const req=db.transaction('fm').objectStore('fm').get(key);
+      req.onsuccess=()=>finish(req.result?.at>(hit?.at||0)&&Array.isArray(req.result.data)?req.result:hit);
+      req.onerror=()=>finish(hit);
+    }catch{finish(hit)}
+  });
+}
+async function saveRows(key,entry){
+  if(cache.size>=80)cache.delete(cache.keys().next().value);
+  cache.set(key,entry);
+  const db=await deviceDB();
+  if(!db)return;
+  try{
+    const store=db.transaction('fm','readwrite').objectStore('fm');
+    store.put(entry,key);
+    // Use index keys only, without deserializing quotes or other large rows.
+    const idx=store.index('time'),count=store.count();
+    count.onsuccess=()=>{
+      let excess=count.result-480;
+      const cursor=idx.openKeyCursor(),oldest=Date.now()-7*dayMs;
+      cursor.onsuccess=()=>{
+        const p=cursor.result;
+        if(p&&(p.key<oldest||excess>0)){store.delete(p.primaryKey);excess--;p.continue()}
+      };
+    };
+  }catch{} // Storage unavailable or full: the in-memory copy still works.
+}
+function expiry(dataset,start,at){
+  const stamp=twTime(at),day=stamp.slice(0,10),clock=stamp.slice(-5);
+  if(dataset==='TaiwanStockNews')return at+(start===day?20*minute:7*dayMs);
+  if(dataset==='TaiwanStockPrice'||dataset==='TaiwanStockInstitutionalInvestorsBuySell'){
+    const close=Date.parse(day+'T13:30:00+08:00');
+    if(clock<'13:30')return Math.min(close,at+120*minute);
+    return at+(clock<'21:00'?10:120)*minute;
+  }
+  if(dataset==='TaiwanStockMonthRevenue'||dataset==='TaiwanStockFinancialStatements')return at+60*minute;
+  return at+dayMs;
+}
+function pauseInfo(){
+  try{
+    const value=JSON.parse(localStorage.getItem(limitKey)||'null');
+    if(value?.until>(localPause?.until||0)&&[402,403,429].includes(value.code))localPause=value;
+  }catch{}
+  if(localPause?.until>Date.now())return localPause;
+  return null;
+}
+function limitText(p){
+  const msg={402:'查詢額度已用完',403:'此網路暫遭封鎖',429:'查詢過於頻繁'};
+  return 'FinMind '+p.code+' · '+msg[p.code]+'，本站暫停請求至 '+twTime(p.until).slice(5)+'（台灣時間），之後可再試';
+}
+function checkLimit(status,msg,retry){
+  const code=Number(status);
+  if(code!==402&&code!==429&&!(code===403&&/ip banned/i.test(msg||'')))return;
+  const now=Date.now(),delay=retry?(/^\d+$/.test(retry)?Number(retry)*1000:Date.parse(retry)-now):0;
+  const until=now+Math.max(delay||0,minute*({402:10,403:30,429:1}[code]));
+  if((pauseInfo()?.until||0)<until){
+    localPause={until,code};
+    try{localStorage.setItem(limitKey,JSON.stringify(localPause))}catch{}
+  }
+  throw Error(limitText(localPause));
+}
+async function fm(dataset,id,start,signal,force=false,cacheOnly=false){
   const u=new URL('https://api.finmindtrade.com/api/v4/data');
   u.searchParams.set('dataset',dataset);
   if(id)u.searchParams.set('data_id',id);
   if(start)u.searchParams.set('start_date',start);
-  const key=u.href,hit=cache.get(key);
-  if(!force&&hit&&hit.until>Date.now())return hit.data;
-  const payload=await get(u, dataset==='TaiwanStockInfo'?9000:dataset==='TaiwanStockPrice'?26000:17000,signal);
-  if(Number(payload.status)!==200||!Array.isArray(payload.data)){
-    const st=Number(payload.status);
-    throw Error([402,429].includes(st)?'查詢額度暫時用完':'FinMind '+(st||'回傳格式異常'));
+  const key=[dataset,id||'',dataset==='TaiwanStockInstitutionalInvestorsBuySell'?'85d':start||''].join('/');
+  const hit=await saved(key),meter=usage.get(signal);
+  if(signal?.aborted)throw Error('查詢已取消');
+  if(!force&&hit?.until>Date.now()){
+    if(meter)meter.hits++;
+    return hit.data;
   }
-  const data=payload.data.filter(x=>x&&typeof x==='object'&&(!id||String(x.stock_id)===id));
-  if(id&&payload.data.length&&!data.length)throw Error('標的代號不符');
-  // A short, bounded in-tab cache. Unsuccessful responses are never cached.
-  if(cache.size>65)cache.delete(cache.keys().next().value);
-  if(dataset!=='TaiwanStockInfo')cache.set(key,{data,until:Date.now()+(id?300000:1800000)});
-  return data;
+  if(cacheOnly)return [];
+  try{
+    const p=pauseInfo();
+    if(p)throw Error(limitText(p));
+    if(meter)meter.calls++;
+    const payload=await get(u, dataset==='TaiwanStockInfo'?9000:dataset==='TaiwanStockPrice'?26000:17000,signal);
+    if(signal?.aborted)throw Error('查詢已取消');
+    const status=Number(payload?.status);
+    checkLimit(status,payload?.msg);
+    if(status!==200||!Array.isArray(payload.data))throw Error('FinMind '+(status||'回傳格式異常'));
+    let data=payload.data.filter(x=>x&&typeof x==='object'&&(!id||String(x.stock_id)===id));
+    if(id&&payload.data.length&&!data.length)throw Error('標的代號不符');
+    if(dataset==='TaiwanStockFinancialStatements')data=data.filter(x=>x.type==='EPS');
+    if(dataset==='TaiwanStockInfo'){
+      data=data.filter(x=>codeOK(x.stock_id)&&x.stock_name);
+      if(!data.length)throw Error('無股票清單');
+    }
+    const at=Date.now(),optional=/News|Dividend|SplitPrice|ParValueChange/.test(dataset);
+    if(!data.length&&!optional&&hit?.data.length)throw Error('本次回傳空白');
+    const until=data.length||optional?expiry(dataset,start,at):at+5*minute;
+    saveRows(key,{data,at,until});
+    return data;
+  }catch(e){
+    if(signal?.aborted||!hit||Date.now()-hit.at>=7*dayMs||(!hit.data.length&&!/News|Dividend|SplitPrice|ParValueChange/.test(dataset)))throw e;
+    if(meter)meter.backup.set(dataset,{at:hit.at,reason:e.message});
+    return hit.data;
+  }
 }
 async function directory(){
   if(busyCatalog||Date.now()-catalogAt<(fullCatalog?3600000:45000))return;
   busyCatalog=true;$('directory').textContent='股名清單載入中…';
   let via='FinMind';
   try{
-    const rows=await fm('TaiwanStockInfo');
+    const tracker=new AbortController(),meter={hits:0,calls:0,backup:new Map()};
+    usage.set(tracker.signal,meter);
+    const rows=await fm('TaiwanStockInfo',null,null,tracker.signal);
+    if(meter.backup.size)via='備用清單 '+twTime(meter.backup.get('TaiwanStockInfo').at).slice(0,10);
+    else if(meter.hits)via='FinMind 快取';
     if(!rows.some(x=>codeOK(x.stock_id)&&x.stock_name))throw Error('無股票清單');
     for(const r of rows){
       const id=String(r.stock_id);
@@ -545,6 +667,7 @@ async function directory(){
   }finally{
     busyCatalog=false;catalogAt=Date.now();
     $('directory').textContent=markets.size>200?via+' · '+fmt(markets.size,0)+' 筆代號':'部分清單 · 可直接輸入四碼代號';
+    if(!pending&&!selected&&pauseInfo())message(limitText(pauseInfo())+'。可查詢本機已存的個股。','warn');
     if(document.activeElement===query)preview();
   }
 }
@@ -626,7 +749,7 @@ function startList(){
     const s=el('span',null,'watch-stock'),bar=el('i'),fill=el('span');
     s.append(el('small',market),el('b',id),document.createTextNode(name));
     fill.style.width=num(value)/max*100+'%';bar.append(fill);
-    b.append(s,el('strong','+'+fmt(num(value),3)),bar);b.onclick=()=>selectStock(markets.get(id)||{id,name,market});
+    b.append(s,el('strong',wholeLots.format(num(value))),bar);b.onclick=()=>selectStock(markets.get(id)||{id,name,market});
     host.append(b);
   }
   host.append(el('p','取自最新晨報觀察名單。點選任一檔即可查詢。','watch-meta'));
@@ -831,12 +954,16 @@ const topics=[
 let eventJob=null;
 function monthEvents(card,stock){
   const button=el('button','查近 30 日重要報導','event-load'),out=el('div',null,'event-list');
-  button.type='button';out.setAttribute('aria-live','polite');card.append(button,out);
+  button.type='button';
+  card.append(el('small','展開時只查缺少的日期，最多使用 30 次 FinMind 請求。'));
+  out.setAttribute('aria-live','polite');card.append(button,out);
   button.onclick=async()=>{
     if(button.disabled)return;
     eventJob?.abort();eventJob=new AbortController();const {signal}=eventJob;
     const dates=Array.from({length:30},(_,i)=>ago(i)),hits=new Map();
-    let checked=0,failed=0,stop=false;
+    const meter={hits:0,calls:0,backup:new Map()};
+    usage.set(signal,meter);
+    let checked=0,failed=0,stop=false,issue='';
     const important=/重大訊息|重大投資|擴廠|擴產|增資|減資|庫藏股|併購|合併案|收購|法說|財報|獲利|新高|財測|停工|停產|投產|量產|訂單|接單|合約|簽約|違約|罰款|裁罰|訴訟|專利|合作|處分|股利|配息|資本支出|策略聯盟|人事異動|辭任|下修|上修|澄清|暫停交易|重訊/;
     button.disabled=true;out.replaceChildren();
     const worker=async()=>{
@@ -850,7 +977,10 @@ function monthEvents(card,stock){
             const key=norm(n.title).replace(/[^\u4e00-\u9fffA-Z0-9]/g,'').slice(0,19);
             if(!hits.has(key)||hits.get(key).date<n.date)hits.set(key,n);
           }
-        }catch(e){if(++failed>=3||/額度|429|402/.test(e.message))stop=true}
+        }catch(e){
+          issue=e.message;
+          if(++failed>=3&&!pauseInfo())stop=true;
+        }
         if(!signal.aborted)button.textContent='查詢中 '+(checked+failed)+' / 30 日';
       }
     };
@@ -860,7 +990,10 @@ function monthEvents(card,stock){
     const picks=[];
     for(const x of sorted)if(!picks.some(y=>y.date===x.date))picks.push(x);
     out.append(el('small',ago(29)+' 至 '+today()+' · 成功查詢 '+checked+'/30 日'+(checked<30?'，部分日期未取得。':'。')));
-    if(!picks.length)out.append(el('p','已查日期內沒有符合條件的報導。'));
+    out.append(el('small','FinMind 請求 '+meter.calls+' 次 · 快取 '+meter.hits+' 日'));
+    if(meter.backup.size)out.append(el('small','部分報導沿用舊快取 · '+twTime(meter.backup.values().next().value.at),'warn'));
+    if(issue||pauseInfo())out.append(el('small',pauseInfo()?limitText(pauseInfo()):issue,'warn'));
+    if(checked&&!picks.length)out.append(el('p','已查日期內沒有符合條件的報導。'));
     for(const n of picks.slice(0,5))source(out,n.date+' · '+n.title,n.url);
     out.append(el('small','按事件關鍵字篩選，最多列 5 日，每日 1 則。正式重訊請查公司公告。'));
     source(out,'公開資訊觀測站','https://mops.twse.com.tw/mops/');
@@ -883,7 +1016,7 @@ function themeSummary(news,sector){
   if(news.length){
     card.append(el('p',(sector&&caption?caption+'｜':'')+(tags[0]?.[2]||'請核對公司公告與報導內容。')));
     for(const item of headlines)source(card,item.date.slice(5)+' · '+item.source+' · '+item.title,item.url);
-  }else card.append(el('p','近日未取得明確提及此股的新聞。'));
+  }else card.append(el('p','今日及近期快取中未找到相關報導。'));
   monthEvents(card,selected);
 }
 
@@ -1121,22 +1254,31 @@ resetCalc();
 
 async function headlines(stock,signal,force){
   // FinMind news returns one calendar day per request.
-  const started=Date.now();
-  for(let i=0;i<5&&Date.now()-started<12000;i++){
-    const rows=await fm('TaiwanStockNews',stock.id,ago(i),signal,force);
-    const items=articles(rows,stock);
-    if(items.length)return items;
+  // One live request at most. Reuse prior headlines without polling every date.
+  let failure;
+  for(let i=0;i<5;i++){
+    try{
+      const rows=await fm('TaiwanStockNews',stock.id,ago(i),signal,force&&i===0,i>0);
+      const items=articles(rows,stock);
+      if(items.length){
+        if(failure)usage.get(signal).newsError=failure.message;
+        return items;
+      }
+    }catch(e){if(signal.aborted)throw e;failure=e}
   }
+  if(failure)throw failure;
   return [];
 }
 async function selectStock(item,force=false){
-  if(!codeOK(item.id))return;
+  if(!codeOK(item.id)||(pending&&selected?.id===item.id))return;
   hideList();query.blur();
   eventJob?.abort();cutoff=today();
   const stock=markets.get(item.id)||item,id=stock.id;
   query.value=(id+' '+stock.name).trim();$('erase').hidden=false;
   if(!pending)remember();
   pending?.abort();pending=new AbortController();const {signal}=pending;
+  const meter={calls:0,hits:0,backup:new Map()};
+  usage.set(signal,meter);
   selected=stock;lastStats=null;
   $('watch-start').hidden=true;$('result').hidden=true;
   $('calculator').hidden=true;
@@ -1183,13 +1325,32 @@ async function selectStock(item,force=false){
     }
     banner(info,bars);research(stats,bars,eps,ttm,stats.news||[]);showPE(pe);
     $('result').hidden=false;
+    if(meter.newsError)errors.push({label:'今日新聞',reason:meter.newsError});
+    const notes=[];
     if(errors.length){
       const grouped=new Map();
       for(const {label,reason} of errors)grouped.set(reason,[...(grouped.get(reason)||[]),label]);
       const description=Array.from(grouped,([why,labels])=>labels.join('、')+'（'+why+'）').join('；');
-      message('未取得資料｜'+description+'。','warn');
-      const retry=el('button','重新查詢');retry.type='button';retry.onclick=()=>selectStock(info,true);$('lookup-status').append(' ',retry);
-    }else message('');
+      notes.push('未取得｜'+description+'。');
+    }
+    const pause=pauseInfo();
+    if(meter.backup.size){
+      const old=Array.from(meter.backup,([dataset,rec])=>{
+        const label=jobs.find(job=>job[2]===dataset)?.[1]||'新聞';
+        return label+' '+twTime(rec.at);
+      });
+      notes.push('沿用舊快取（台灣時間）｜'+old.join('、')+'。');
+      for(const msg of new Set([...meter.backup.values()].map(v=>v.reason))){
+        if(!notes.some(n=>n.includes(msg)))notes.push(msg+'。');
+      }
+    }
+    if(pause&&!notes.some(n=>n.includes(limitText(pause))))notes.push(limitText(pause)+'。');
+    message(notes.join(' '),notes.length?'warn':'');
+    const status=$('lookup-status');
+    if(notes.length&&!pause){
+      const retry=el('button','重試缺漏資料');retry.type='button';retry.onclick=()=>selectStock(info);status.append(' ',retry);
+    }
+    status.append(el('small','本次個股分析 · FinMind 請求 '+meter.calls+' 次 · 快取 '+(meter.hits+meter.backup.size)+' 筆','request-meta'));
   }catch{
     if(!signal.aborted)message('資料結構異常，請重新查詢。仍可手動試算。','warn');
   }finally{
