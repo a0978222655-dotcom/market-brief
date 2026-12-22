@@ -1,6 +1,6 @@
 {
   "date": "2026-12-22",
-  "generated_at": "2026-12-22T07:04:28+08:00",
+  "generated_at": "2026-12-22T10:51:54+08:00",
   "sections": {
     "market": {
       "status": "ok",
@@ -135,10 +135,10 @@
             ],
             [
               "TSM ADR 成交量（股）",
-              "10,318,806.00",
-              "13,138,500.00",
-              "-2,819,694.00",
-              "-21.46%"
+              "10,450,800.00",
+              "13,185,800.00",
+              "-2,735,000.00",
+              "-20.74%"
             ]
           ]
         }
@@ -180,7 +180,7 @@
           "url": "https://invezz.com/news/2026/12/21/sp-500-rises-for-fourth-session-as-tech-stocks-lead-holiday-week-rally/"
         }
       ],
-      "updated_at": "2026-12-22T07:04:07+08:00"
+      "updated_at": "2026-12-22T10:50:48+08:00"
     },
     "institution": {
       "status": "ok",
@@ -237,7 +237,7 @@
           "url": "https://m.esunsec.com.tw/news/instant-detail.aspx?id=%7B428739F2-CF4E-4282-9C7B-152957BECA9F%7D"
         }
       ],
-      "updated_at": "2026-12-22T07:04:07+08:00"
+      "updated_at": "2026-12-22T10:50:48+08:00"
     },
     "themes": {
       "status": "partial",
@@ -478,7 +478,7 @@
           "url": "https://www.tpex.org.tw/openapi/"
         }
       ],
-      "updated_at": "2026-12-22T07:04:07+08:00"
+      "updated_at": "2026-12-22T10:50:48+08:00"
     },
     "ranking": {
       "status": "ok",
@@ -808,7 +808,7 @@
           "url": "https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/3itrade/day.html"
         }
       ],
-      "updated_at": "2026-12-22T07:04:07+08:00"
+      "updated_at": "2026-12-22T10:50:48+08:00"
     },
     "breadth": {
       "status": "ok",
@@ -917,7 +917,7 @@
           "url": "https://www.tpex.org.tw/openapi/"
         }
       ],
-      "updated_at": "2026-12-22T07:04:07+08:00"
+      "updated_at": "2026-12-22T10:50:48+08:00"
     },
     "us": {
       "status": "partial",
