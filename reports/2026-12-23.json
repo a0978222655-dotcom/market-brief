@@ -1,6 +1,6 @@
 {
   "date": "2026-12-23",
-  "generated_at": "2026-12-23T10:44:31+08:00",
+  "generated_at": "2026-12-23T11:19:06+08:00",
   "sections": {
     "market": {
       "status": "ok",
@@ -164,7 +164,7 @@
           "url": "https://fred.stlouisfed.org/series/NASDAQSOX"
         }
       ],
-      "updated_at": "2026-12-23T10:41:57+08:00"
+      "updated_at": "2026-12-23T11:17:04+08:00"
     },
     "ranking": {
       "status": "ok",
@@ -494,7 +494,7 @@
           "url": "https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/3itrade/day.html"
         }
       ],
-      "updated_at": "2026-12-23T10:41:57+08:00"
+      "updated_at": "2026-12-23T11:17:04+08:00"
     },
     "institution": {
       "status": "ok",
@@ -547,7 +547,7 @@
           "url": "https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/summary/day.html"
         }
       ],
-      "updated_at": "2026-12-23T10:41:57+08:00"
+      "updated_at": "2026-12-23T11:17:04+08:00"
     },
     "margin": {
       "status": "ok",
@@ -594,7 +594,7 @@
           "url": "https://www.tpex.org.tw/openapi/"
         }
       ],
-      "updated_at": "2026-12-23T10:41:57+08:00"
+      "updated_at": "2026-12-23T11:17:04+08:00"
     },
     "breadth": {
       "status": "ok",
@@ -675,19 +675,19 @@
               1,
               "3105",
               "穩懋",
-              "70,464.00"
+              "71,719.78"
             ],
             [
               2,
               "6245",
               "立端",
-              "39,029.00"
+              "39,334.67"
             ],
             [
               3,
               "1815",
               "富喬",
-              "29,563.00"
+              "29,892.18"
             ]
           ]
         }
@@ -703,7 +703,7 @@
           "url": "https://www.tpex.org.tw/openapi/"
         }
       ],
-      "updated_at": "2026-12-23T10:41:57+08:00"
+      "updated_at": "2026-12-23T11:17:04+08:00"
     },
     "etf": {
       "status": "ok",
