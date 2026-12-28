@@ -1,0 +1,45 @@
+name: Sector data
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    # Taipei 05:24, 06:44 Mon-Sat. After the close 15:48, 18:38 and 21:18 Mon-Fri.
+    - cron: '24 21 * * 0-5'
+    - cron: '44 22 * * 0-5'
+    - cron: '48 7 * * 1-5'
+    - cron: '38 10 * * 1-5'
+    - cron: '18 13 * * 1-5'
+permissions:
+  contents: read
+jobs:
+  snapshots:
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[radar]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 29
+    concurrency:
+      group: market-brief-data
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate and extend dated market batches
+        env:
+          RADAR_SECONDS: ${{ github.event_name == 'push' && '1100' || '160' }}
+        run: python -u sectors/collect.py
+      - name: Checkpoint verified batches
+        run: |
+          git config user.name 'market-brief-bot'
+          git config user.email 'market-brief-bot@users.noreply.github.com'
+          git add archive/sectors
+          if ! git diff --cached --quiet; then
+            git commit -qm "Extend verified TW sector archive"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
