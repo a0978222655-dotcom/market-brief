@@ -60,6 +60,11 @@ jobs:
             git clean -f -- reports/
           fi
           cp reports/*.json _site/reports/
+          if [ -f sectors/index.html ] && [ -s data/sectors/radar.json ]; then
+            mkdir -p _site/sectors _site/data/sectors
+            cp sectors/index.html sectors/*.js sectors/*.css _site/sectors/
+            cp data/sectors/radar.json data/sectors/status.json _site/data/sectors/
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

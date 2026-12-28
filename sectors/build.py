@@ -34,7 +34,14 @@ def run(fetch):
         left.pop('index',None)
         return {**left,**right}
     prices=[merged(d,'LO') for d in days];flow=[merged(d,'FG') for d in days]
+    # Never combine a single exchange with a previous day's other exchange.
+    flow_day=next((d for d in days[::-1] if available(d,'FG')),None)
+    incomplete=[d for d in days if not available(d,'FG')]
+    if incomplete:
+        for j,d in enumerate(days):
+            if d in incomplete:flow[j]={}
     margin=merged(day,'MN')
+    attempts=load(ARC/'run.json',{})
     prior=load(DATA/'status.json',{})
     if day<prior.get('day',''):raise ValueError('refuse stale day')
     if len(stocks)<1850 or len(prices[-1])<1800:raise ValueError('incomplete data')
@@ -56,9 +63,9 @@ def run(fetch):
     if frozen:save(ARC/'published.json.gz',tidy(frozen))
     links(stats,us['us'])
     weights=sum(s.get('net') is not None for s in stocks.values())
-    status=dict(day=day,asOf=STAMP,latest=order[-1],dates=dates,feeds=feeds,stocks=len(stocks),groups=len(book['groups'])-1,tags=len(book['tags']),pending=sum(not s['g'] for s in stocks.values()),flow=weights,
-                tagUsed=len(set(t for s in stocks.values() for t in s['t'])),quoted=sum(bool(s['price']) for s in stocks.values()),roles=sum(bool(s['roles']) for s in stocks.values()),business=sum(bool(s.get('activity') or s['p']) for s in stocks.values()),observed=sorted(frozen),coverage={k:sum(archive(k,d).exists() for d in days) for k in 'LOFGP'},fallback=[d for d in days if archive('P',d).exists() and not archive('O',d).exists()],gaps=[d for d in days if not available(d,'LO')],errors=errors[-25:],urls=addresses(day))
-    if status['quoted']<1800:raise ValueError('quotes not usable')
+    status=dict(day=day,asOf=STAMP,flowDay=flow_day,attempt=attempts.get('at'),latest=order[-1],dates=dates,feeds=feeds,stocks=len(stocks),groups=len(book['groups'])-1,tags=len(book['tags']),pending=sum(not s['g'] for s in stocks.values()),flow=weights,
+                tagUsed=len(set(t for s in stocks.values() for t in s['t'])),quoted=sum(bool(s['price']) for s in stocks.values()),roles=sum(bool(s['roles']) for s in stocks.values()),business=sum(bool(s.get('activity') or s['p']) for s in stocks.values()),observed=sorted(frozen),coverage={k:sum(archive(k,d).exists() for d in days) for k in 'LOFGP'},fallback=[d for d in days if archive('P',d).exists() and not archive('O',d).exists()],gaps=[d for d in days if not available(d,'LO')],errors=(errors[-15:]+attempts.get('errors',[])[:10]),urls=addresses(day))
+    if status['quoted']<max(1800,prior.get('quoted',0)*.96):raise ValueError('quotes not usable')
     if not any(x.get('score') is not None for x in stats['ranks'].values()):raise ValueError('no rankings')
     print({k:v for k,v in status.items() if k not in ('feeds','urls','gaps','errors','observed')})
     print('history',len(days),'missing',len(status['gaps']),'rotation',sum(v.get('mom') is not None for v in stats['ranks'].values()))

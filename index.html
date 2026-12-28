@@ -280,6 +280,12 @@ h2{font-size:20px}
 #section-market .tablewrap :is(td,th):not(:first-child){white-space:nowrap;overflow-wrap:normal}
 #section-market .tablewrap :is(td,th):first-child{min-width:6.8em}
 #brief-view .last-known{color:#865409;font-size:13px;font-weight:600;line-height:1.55;margin:8px 0}
+#radar-context .row-radar{display:flex;align-items:center;flex-wrap:wrap;gap:7px 16px;margin-top:8px}
+#radar-context a{color:#2148b8;font-weight:650;text-decoration:none}
+#radar-context p{font-size:14px;margin:6px 0}
+@media(max-width:970px){.mast-inner{flex-wrap:wrap}.view-switch{width:100%}.view-switch button{padding:8px 4px}}
+@media(max-width:540px){.view-switch button svg{display:none}.view-switch button{font-size:13px;padding:9px 2px;flex:1 0 auto}.view-switch{max-width:100%}}
+@media(max-width:365px){.view-switch button{font-size:12px}}
 </style></head><body><header class="mast"><div class="mast-inner">
   <div class="brand">
     <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
@@ -293,6 +299,7 @@ h2{font-size:20px}
     <button id="brief-tab" class="active" aria-pressed="true" aria-controls="brief-view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h5M7 16h5M16 13v3"/></svg>每日晨報</button>
     <button id="live-tab" aria-pressed="false" aria-controls="live-view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18M12 3v18M20 3v18M4 8v7m8-9v5m8 1v5"/><path d="M4 8v7m8-9v5m8 1v5" stroke-width="5"/></svg>TradingView 行情</button>
     <button id="stock-tab" aria-pressed="false" aria-controls="stock-view"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5M6 12l3-4 2.5 3L14 8"/></svg>個股分析</button>
+    <button id="radar-tab" onclick="location.href='./sectors/'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v10H3zM14 3h7v6h-7zM3 17h7v4H3zM14 13h7v8h-7z"/></svg>產業族群</button>
   </div>
 </div></header>
 
@@ -314,6 +321,7 @@ h2{font-size:20px}
     <div class="find-under"><div id="quick"></div><span id="directory"></span></div>
     <div id="lookup-status" role="status"></div>
   </div>
+  <div id="radar-context" class="sheet" hidden></div>
   <div id="watch-start" class="sheet" hidden></div>
   <div id="result" hidden>
     <div id="stock-banner" class="sheet"></div>
@@ -1327,6 +1335,34 @@ async function headlines(stock,signal,force){
   if(failure)throw failure;
   return [];
 }
+let sectorFetch;
+async function showSector(id){
+ const box=$('radar-context');
+ box.replaceChildren();box.hidden=true;
+ try{
+  sectorFetch??=fetch('./data/sectors/radar.json',{cache:'no-cache'}).then(r=>r.json());
+  const data=await sectorFetch,s=data.stocks[id];
+  if(!s||selected?.id!==id)return;
+  const it=data.groups[s.g],line=el('div',null,'row-radar'),ref=el('div',null,'row-radar');
+  const a=(label,target)=>{const link=el('a',label);link.href='./sectors/#'+target;return link};
+  line.append(a('← '+it.name,'g/'+s.g),el('strong',id+' '+s.n),el('small',data.status.day+' 收盤 · '+unit(s.price,' 元')),a('完整資料與來源','s/'+id),a('同業比較','stocks'));
+  box.append(line,el('p',s.activity||s.p||s.o));
+  const extra=el('details'),summary=el('summary','族群連動、籌碼與技術指標');
+  const flow=(n,k)=>{let v=s[k];return n+' '+(finite(v)?sign(v/1000,0)+' 張':'待核')};
+  const stats=(n)=>[flow('法人', 'net'+n),flow('外資','f'+n),flow('投信','i'+n),flow('自營','dnet'+n)].join(' · ');
+  const nums=el('p','5MA '+fmt(s.ma5)+' · 20MA '+fmt(s.ma20)+' · '+(s.maState||'排列待核')+' · KD '+fmt(s.k)+' / '+fmt(s.d)+' · RSI '+fmt(s.rsi)+' · 量比 '+fmt(s.vr));
+  const us=Object.entries(data.us).filter(([k,u])=>u.ids.includes(s.g)).map(([k])=>k);
+  extra.append(summary,el('p','近 5 日　'+stats('5')),el('p','近 20 日　'+stats('20')),el('p','法人連續買賣超 '+(finite(s.netDays)?sign(s.netDays,0)+' 天':'待核')+' · 前 20 日高低 '+fmt(s.hi20)+'／'+fmt(s.lo20)),nums,el('p','月營收 '+(s.month||'待補')+' · '+unit(s.sales,' 千元')+' · 月增 '+unit(s.mom,'%')+' · 年增 '+unit(s.yoy,'%')+' · 累計 '+unit(s.cum,' 千元')+' · EPS '+(s.q||'')+' '+unit(s.eps,' 元')));
+  if(it.supply)extra.append(el('p','供應鏈　'+it.supply+'。族群優勢為'+it.edge+'。'));
+  if(us.length)extra.append(el('p','相關美股　'+us.join('、')+'（同業與題材參考）'));
+  if(s.t.length)extra.append(el('p','題材　'+s.t.map(t=>data.tags[t]).join('、')));
+  const peers=Object.keys(data.stocks).filter(c=>c!==id&&s.g&&data.stocks[c].g===s.g&&data.stocks[c].amt).sort((a,b)=>data.stocks[b].amt-data.stocks[a].amt).slice(0,5);
+  for(const c of peers){let x=el('a',c+' '+data.stocks[c].n);x.href='?symbol='+c+'#stock';ref.append(x)}
+  extra.append(ref);
+  for(const [d,c,t,k] of data.news.filter(v=>v[1]===id).slice(0,8))source(extra,d+' '+t,data.status.feeds[k][3]);
+  box.append(extra);box.hidden=false;
+ }catch{sectorFetch=null}
+}
 async function selectStock(item,force=false){
   if(!codeOK(item.id)||(pending&&selected?.id===item.id))return;
   hideList();query.blur();
@@ -1337,7 +1373,7 @@ async function selectStock(item,force=false){
   pending?.abort();pending=new AbortController();const {signal}=pending;
   const meter={calls:0,hits:0,backup:new Map()};
   usage.set(signal,meter);
-  selected=stock;lastStats=null;
+  selected=stock;lastStats=null;showSector(id);
   $('watch-start').hidden=true;$('result').hidden=true;
   $('calculator').hidden=true;
   const jobs=[
@@ -1417,13 +1453,20 @@ async function selectStock(item,force=false){
 }
 $('erase').onclick=()=>{
   if(!pending)remember();
-  eventJob?.abort();pending?.abort();pending=null;selected=null;lastStats=null;query.value='';hideList();
+  eventJob?.abort();pending?.abort();pending=null;selected=null;lastStats=null;query.value='';hideList();$('radar-context').hidden=true;
   $('result').hidden=true;$('calculator').hidden=false;message('');resetCalc(true);startList();query.focus();
 };
+let incoming=new URLSearchParams(location.search).get('symbol');
 function page(){
   const stock=location.hash==='#stock';
   tvView(location.hash==='#live',stock);
-  if(stock){quick();directory();startList()}
+  if(stock){quick();directory();startList();
+    if(incoming&&codeOK(incoming)){
+      const id=incoming;incoming=null;
+      sectorFetch??=fetch('./data/sectors/radar.json',{cache:'no-cache'}).then(r=>r.json());
+      sectorFetch.then(data=>{const s=data.stocks[id];if(s&&!selected&&!query.value)selectStock({id,name:s.n,market:s.m,industry:s.o})}).catch(()=>{sectorFetch=null;if(!selected&&!query.value)selectStock({id,name:''})});
+    }
+  }
 }
 for(const [name,hash] of [['brief','#brief'],['live','#live'],['stock','#stock']]){
   $(name+'-tab').onclick=()=>{

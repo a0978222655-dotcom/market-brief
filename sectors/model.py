@@ -123,7 +123,7 @@ def stock(c,bars,flows,margin,days,rights,shares,bench,listed):
     out.update(price=p,chg=delta(p,ref),r=rets,rs=delta(rets[3],bench[3]),vol=v,amt=a,cap=caps[-1],w=caps[-2] if len(days)>1 else None,
                vr=v*20/prev if prev and v is not None else None,limit=limit(p,ref),last=next((t for t,x in reversed(list(zip(days,close))) if x),None))
     window=sum(t>str(dt.date.fromisoformat(days[-1])-dt.timedelta(days=364)) for t in days)
-    if window<len(days) and full(hi[-window:],window) and full(lo[-window:],window) and p:
+    if window<len(days) and full(ps[-window:],window) and full(hi[-window:],window) and full(lo[-window:],window) and p:
         out.update(h52=change(p,max(hi[-window:])),l52=change(p,min(lo[-window:])),new52=hi[-1]>max(hi[-window:-1]))
     if margin:out.update(margin=margin[0],short=margin[1])
     for j,key in enumerate(('f','i','dnet','net')):

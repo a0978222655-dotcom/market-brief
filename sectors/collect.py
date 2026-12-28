@@ -116,7 +116,7 @@ def calendar(n=13):
     end=TODAY if NOW.hour>=15 else TODAY-dt.timedelta(days=1)
     first=end.replace(day=1)
     for _ in range(n):
-        if first.strftime('%Y-%m') not in days or first>=end.replace(day=1)-dt.timedelta(days=1):
+        if first.strftime('%Y-%m') not in days or _<2:
             try:
                 a=get(TW+'TAIEX/MI_5MINS_HIST?date='+first.strftime('%Y%m%d')+'&response=json')
                 val={date(r[0]):num(r[4]) for r in a['data'] if date(r[0])[:7]==str(first)[:7] and date(r[0])<=str(end) and num(r[4])}
@@ -156,3 +156,4 @@ if __name__=='__main__':
     days=calendar()
     if not days:raise RuntimeError('No verified market calendar')
     batch(days,int(os.getenv('RADAR_SECONDS','360')))
+    save(ARC/'run.json',dict(at=STAMP,errors=errors[-25:]))
