@@ -14,7 +14,7 @@ permissions:
   contents: read
 jobs:
   snapshots:
-    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[radar]')
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[radar]') || contains(github.event.head_commit.message, '[derive]')
     runs-on: ubuntu-latest
     timeout-minutes: 29
     concurrency:
@@ -29,17 +29,64 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python -m unittest discover -s sectors
       - name: Validate and extend dated market batches
+        if: "!contains(github.event.head_commit.message, '[derive]')"
         env:
-          RADAR_SECONDS: ${{ github.event_name == 'push' && '1100' || '160' }}
+          RADAR_SECONDS: ${{ github.event_name == 'push' && '170' || '110' }}
         run: python -u sectors/collect.py
+      - name: Compute and validate public snapshot
+        id: snapshot
+        continue-on-error: true
+        timeout-minutes: 11
+        run: |
+          if [[ "${{ contains(github.event.head_commit.message, '[derive]') }}" = "true" ]]; then
+            python -u sectors/build.py
+          else
+            python -u sectors/build.py --fetch
+          fi
       - name: Checkpoint verified batches
         run: |
           git config user.name 'market-brief-bot'
           git config user.email 'market-brief-bot@users.noreply.github.com'
           git add archive/sectors
+          if [ "${{ steps.snapshot.outcome }}" = "success" ]; then
+            git add data/sectors
+          fi
           if ! git diff --cached --quiet; then
             git commit -qm "Extend verified TW sector archive"
             git pull --rebase origin main
             git push origin HEAD:main
           fi
+      - name: Require a valid snapshot
+        run: test "${{ steps.snapshot.outcome }}" = "success"
+  publish:
+    if: "!contains(github.event.head_commit.message, '[data-only]')"
+    needs: snapshots
+    runs-on: ubuntu-latest
+    concurrency:
+      group: market-brief-pages
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Assemble the existing website and validated sector bundle
+        run: |
+          mkdir -p _site/reports _site/sectors _site/data/sectors
+          cp index.html manifest.json sw.js icon.svg .nojekyll _site/
+          cp reports/*.json _site/reports/
+          cp sectors/index.html sectors/*.css sectors/*.js _site/sectors/
+          cp data/sectors/radar.json data/sectors/status.json _site/data/sectors/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,37 @@
+NVDA|NVIDIA|AI晶片|7 8 6 1|GPU 與機櫃換代牽動封裝產能和散熱規格
+AMD|AMD|AI晶片|2 7 1|CPU、加速器更新牽動先進節點與主機板
+AVGO|Broadcom|網通晶片|3 14 13|客製晶片和交換晶片改變互連規格
+MU|Micron|記憶體|12 6|DRAM、HBM 報價及封測產能配置
+MRVL|Marvell|網通晶片|3 13 32|ASIC 與高速介面設計需求
+TSM|台積電 ADR|晶圓|1 4 5|同一發行人，觀察先進製程與資本支出
+AMAT|Applied Materials|半導體設備|4 5|薄膜沉積及材料工程投資
+ASML|ASML|半導體設備|4 1|微影設備交貨與先進節點時程
+LRCX|Lam Research|半導體設備|4|蝕刻與沉積機台需求
+KLAC|KLA|半導體設備|4|先進製程量測和良率控制
+ANET|Arista|網通|14 13|高速交換器埠數與光模組用量
+COHR|Coherent|光通訊|13|雷射及光收發模組出貨
+LITE|Lumentum|光通訊|13|高速雷射與光學元件供需
+VRT|Vertiv|機房電力|8 16 17|資料中心冷卻及備援容量
+TSLA|Tesla|電動車|22 18|電動車銷售與機器人投資，訂單仍待驗證
+AAPL|Apple|消費電子|1 21 9 7|手機與電腦換機影響晶片、鏡頭及組裝
+GOOGL|Alphabet|雲端|3 7 16|TPU 和雲端運算資本支出
+MSFT|Microsoft|雲端|7 31 16|Azure 資本支出與雲端服務需求
+AMZN|Amazon|雲端|7 3 31|AWS 自研晶片及機房擴建
+META|Meta|雲端|7 13 8|訓練叢集與資料中心投資
+SNDK|SanDisk|儲存|12|NAND 報價和固態儲存需求
+STX|Seagate|儲存|34 12|大容量硬碟出貨，與 SSD 有替代關係
+WDC|Western Digital|儲存|34 12|硬碟儲存循環，非 NAND 純度指標
+INTC|Intel|晶圓|1 34 4|CPU 更新、晶圓代工競爭及設備投資
+DELL|Dell|伺服器|7 8|企業採購與 AI 機櫃交付
+SMCI|Supermicro|伺服器|7 8|整機、液冷需求及同業價格競爭
+PLTR|Palantir|軟體|31 23|企業 AI 和國防軟體採購
+RKLB|Rocket Lab|航太|15 23|火箭發射頻率與衛星部署
+CEG|Constellation|電力|17 39|核能與機房購電協議的電力題材
+GEV|GE Vernova|電力|17 24|電網設備、燃機與風電專案
+QCOM|Qualcomm|手機晶片|2 1|手機 SoC 出貨及競爭
+ARM|Arm|晶片設計|3 2|處理器 IP 授權與權利金
+ON|onsemi|功率元件|41 22 16|車用及工業功率元件庫存
+ETN|Eaton|機房電力|17 16|電力管理和配電設備訂單
+CRWD|CrowdStrike|軟體|31|企業資安訂閱與終端防護
+SKHY|SK hynix|記憶體|12 6|HBM 供給與記憶體製造循環
+ANT|Anthropic|軟體|31 7|模型部署需求與推論成本

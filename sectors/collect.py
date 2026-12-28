@@ -20,6 +20,7 @@ STAMP=NOW.isoformat(timespec='minutes')
 CODE=re.compile(r'[1-9][0-9]{3}')
 errors=[]
 locks={}
+DEADLINE=time.monotonic()+455 if "build.py" in __import__("sys").argv[0] else float("inf")
 def num(v):
     try:
         v=float(str(v).replace(',','').replace('−','-').strip())
@@ -48,6 +49,7 @@ def get(url,raw=False):
     host=url.split('/')[2]
     with locks.setdefault(host,threading.Lock()):
         for retry in range(2):
+            if time.monotonic()>DEADLINE:raise TimeoutError("維持前次快照，等待下輪更新")
             time.sleep(.85 if not retry else 3)
             r=subprocess.run(['curl','-sSL','--max-time','52','--connect-timeout','7','--compressed','-A','MarketBriefResearch/2.0','-w','%{http_code}',url],capture_output=True)
             body,status=r.stdout[:-3],r.stdout[-3:]
@@ -59,6 +61,7 @@ def get(url,raw=False):
 def addresses(d):
     s=d.replace('-','');slash=d.replace('-','/');roc=str(int(s[:4])-1911)+slash[4:]
     return {'L':TW+'afterTrading/MI_INDEX?date='+s+'&response=json&type=ALLBUT0999',
+            'P':TP+'www/zh-tw/afterTrading/otc?date='+slash+'&type=EW&response=json',
             'O':TP+'www/zh-tw/afterTrading/dailyQuotes?date='+slash+'&type=EW&id=&response=json',
             'F':TW+'fund/T86?date='+s+'&response=json&selectType=ALLBUT0999',
             'G':TP+'web/stock/3insti/daily_trade/3itrade_hedge_result.php?l=zh-tw&o=json&se=EW&t=D&d='+roc,
@@ -67,6 +70,15 @@ def addresses(d):
 def parse(a,k,d):
     if not isinstance(a,dict) or date(a.get('date') or a['tables'][0]['date'])!=d:raise ValueError('session mismatch')
     rows={}
+    if k=='P':
+        t=a['tables'][0]
+        if date(t['date'])!=d or t['fields'][2].strip()!='收盤' or t['fields'][14].strip()!='發行股數':raise ValueError('OTC schema')
+        for r in t['data']:
+            c=r[0].strip()
+            if CODE.fullmatch(c) and 'DR' not in r[1] and num(r[7]):
+                rows[c]=[num(r[2]),num(r[3]),num(r[5]),num(r[6]),None,None,num(r[14]),None]
+        if len(rows)<750:raise ValueError('OTC price fallback too small')
+        return rows
     if k=='L':
         table=next(t for t in a['tables'] if '收盤價' in t.get('fields',[]) and '成交股數' in t['fields'])
         idx=next(num(r[1]) for t in a['tables'] for r in t.get('data',[]) if r[0]=='發行量加權股價指數')
@@ -134,6 +146,9 @@ def batch(days,limit=600):
                 except Exception as e:
                     warn(k+d,e)
                     failures+=1
+                    if k=='O' and n and not archive('P',d).exists():
+                        try:save(archive('P',d),parse(get(addresses(d)['P']),'P',d))
+                        except Exception as backup:warn('P'+d,backup)
                     if failures>=6:return
     with ThreadPoolExecutor(2) as ex:list(ex.map(task,['LFM','OGN']))
     print('sessions',len(days),'coverage',{k:sum(archive(k,d).exists() for d in days) for k in 'LOFGMN'})
