@@ -1,6 +1,6 @@
 {
   "date": "2026-12-28",
-  "generated_at": "2026-12-28T08:02:05+08:00",
+  "generated_at": "2026-12-28T08:08:43+08:00",
   "sections": {
     "market": {
       "status": "ok",
@@ -564,7 +564,7 @@
           "url": "https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/summary/day.html"
         }
       ],
-      "updated_at": "2026-12-26T10:55:28+08:00"
+      "updated_at": "2026-12-28T08:05:16+08:00"
     },
     "margin": {
       "status": "ok",
@@ -611,7 +611,7 @@
           "url": "https://www.tpex.org.tw/openapi/"
         }
       ],
-      "updated_at": "2026-12-26T10:55:28+08:00"
+      "updated_at": "2026-12-28T08:05:16+08:00"
     },
     "breadth": {
       "status": "ok",
@@ -692,19 +692,19 @@
               1,
               "1815",
               "富喬",
-              "54,846.93"
+              "54,263.00"
             ],
             [
               2,
               "3105",
               "穩懋",
-              "38,865.62"
+              "38,492.00"
             ],
             [
               3,
               "6245",
               "立端",
-              "21,748.26"
+              "21,553.00"
             ]
           ]
         }
@@ -720,7 +720,7 @@
           "url": "https://www.tpex.org.tw/openapi/"
         }
       ],
-      "updated_at": "2026-12-26T10:55:28+08:00"
+      "updated_at": "2026-12-28T08:05:16+08:00"
     },
     "etf": {
       "status": "ok",
