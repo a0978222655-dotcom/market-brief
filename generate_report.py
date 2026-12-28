@@ -5,7 +5,6 @@ from concurrent.futures import ThreadPoolExecutor
 import requests
 import functools, math, csv, io, threading
 from urllib.parse import quote
-from bs4 import BeautifulSoup
 ROOT=pathlib.Path(__file__).resolve().parent
 REPORTS=ROOT/'reports'; REPORTS.mkdir(exist_ok=True)
 NOW=dt.datetime.now(ZoneInfo('Asia/Taipei')); DATE=NOW.date().isoformat()
@@ -24,7 +23,8 @@ def fetch(url,params=None):
     for attempt in range(2):
         try:
             r=requests.get(url,params=params,headers={'User-Agent':'MarketBriefResearch/1.0','Accept':'application/json, text/xml, */*'},timeout=(6,30 if "tpex.org.tw" in url else 17));r.raise_for_status();return r
-        except requests.RequestException:
+        except requests.RequestException as error:
+            if error.response is not None and 400<=error.response.status_code<500:raise
             if attempt==1:raise
             time.sleep(2)
 def num(v):
@@ -325,25 +325,65 @@ def tw_quotes(pair):
     return out,vol
 
 
-def futures(report_date,session_day):
-    params={'marketCode':1,'MarketCode':1,'commodity_id':'TX','commodityId':'TX','queryType':2,'queryDate':report_date.replace('-','/')}
-    page=get(LINKS['ta'],params)
-    soup=BeautifulSoup(page.content,'html.parser',from_encoding='utf-8')
-    body=''.join(soup.stripped_strings).replace('\xa0','').replace(' ','')
-    label='盤後'
-    # TAIFEX attributes the previous evening to the next exchange business date.
-    if not re.search(session_day.replace('-','/')+r'.{0,32}'+label+'交易時段行情表',body):
-        raise ValueError('TX session unavailable '+session_day+' '+label)
+def archived_sections(day):
+    # Match the underlying trading day, never just the report filename.
+    for path in sorted(REPORTS.glob('????-??-??.json'),reverse=True):
+        if path.stem>DATE:continue
+        if path.stem<=day:break
+        try:
+            report=json.loads(path.read_text())
+            sections=report['sections']
+            if report['date']==path.stem and reference_day(sections.get('market',{}),['加權','台積電'])==day:
+                yield sections
+        except (OSError,ValueError,KeyError,TypeError):
+            print('invalid archive',path.name,flush=True)
+
+def archived_night(day):
+    for sections in archived_sections(day):
+        market=sections['market']
+        q=next((r for t in market['tables'] if t['columns'][:5]==['名稱','交易日','收盤','漲跌','漲跌幅']
+                for r in t['rows'] if r[:2]==['台指期夜盤',night_label(day)]),None)
+        v=next((r for t in market['tables'] if t['columns'][1:2]==['數值']
+                for r in t['rows'] if r[0]=='台指期夜盤近月（口）'),None)
+        if q and v:
+            try:
+                check_night(num(q[2]),num(q[3]),num(q[4].rstrip('%')),num(v[1]))
+                return q,num(v[1]),market.get('tx_contract','')
+            except (ValueError,IndexError,TypeError,AttributeError):continue
+
+def check_night(close,change,pct,volume):
+    if close<=0 or close<=change or volume<=0 or not float(volume).is_integer():
+        raise ValueError('invalid TX price or volume')
+    if abs(change/(close-change)*100-pct)>.03:raise ValueError('TX change mismatch')
+
+def parse_night(content,session_day):
+    from bs4 import BeautifulSoup
+    soup=BeautifulSoup(content,'html.parser',from_encoding='utf-8')
+    body=re.sub(r'\s+','',''.join(soup.stripped_strings))
+    # The report date may be several days later than the actual trading session.
+    if not re.search(session_day.replace('-','/')+r'.{0,32}盤後交易時段行情表',body):
+        raise ValueError('TX night unavailable '+session_day)
     rows=[]
     for tr in soup.select('tr'):
-        a=[t.get_text(strip=True).replace(',','').strip('▲▼%△▽') for t in tr.find_all('td',recursive=False)]
-        if len(a)>=10 and a[0]=='TX' and re.fullmatch(r'\d{6}',a[1]) and a[5]!='-':
+        a=[t.get_text(strip=True).replace(',','').replace('−','-').strip('▲▼%△▽') for t in tr.find_all('td',recursive=False)]
+        if len(a)>=10 and a[0]=='TX' and re.fullmatch(r'\d{6}',a[1]):
             rows.append(a)
     a=min(rows,key=lambda r:r[1])
-    day=night_label(session_day)
-    change=num(a[6]);pct=num(a[7])
-    if abs(change/(num(a[5])-change)*100-pct)>.03:raise ValueError('TX change mismatch')
-    return ['台指期夜盤',day,fmt(num(a[5])),signed(change),signed(pct)+'%'],num(a[8]),a[1]
+    close,change,pct,volume=map(num,a[5:9])
+    check_night(close,change,pct,volume)
+    return ['台指期夜盤',night_label(session_day),fmt(close),signed(change),signed(pct)+'%'],volume,a[1]
+
+def futures(report_date,session_day):
+    saved=archived_night(session_day)
+    if saved:
+        print('TX verified archive',session_day,flush=True)
+        return saved
+    # The exchange front page lists the actual night start even over long weekends.
+    if report_date>=DATE:
+        latest=attempt(lambda:parse_night(get(LINKS['ta']).content,session_day))
+        if latest:return latest
+    params={'marketCode':1,'commodity_id':'TX','queryType':2,'queryDate':report_date.replace('-','/')}
+    return parse_night(get(LINKS['ta'],params).content,session_day)
 
 def night_label(session_day):
     end=dt.date.fromisoformat(session_day)+dt.timedelta(days=1)
@@ -489,7 +529,11 @@ def merge(old,new,key):
     if old and old['status']=='ok' and key in ('us','themes','watch','etf'):return old
     if key=='us' and old and rows_count(old)>=rows_count(new) and old.get('movers'):return old
     if old and key=='us' and rows_count(old)>rows_count(new):return old
-    if old and key=='etf' and new['status']!='ok' and rows_count(old)>=rows_count(new):return old
+    if old and key=='etf':
+        # A retry may supply the *other* fund. Compare both holdings dates first.
+        old_pair=re.findall(r'\d{4}-\d{2}-\d{2}',old.get('summary',''))[:2]
+        new_pair=re.findall(r'\d{4}-\d{2}-\d{2}',new.get('summary',''))[:2]
+        if len(old_pair)!=2 or old_pair!=new_pair:old=None
     if old and key in ('market','ranking','margin','institution','breadth','etf'):
         def tid(t):
             if key=='market' and '收盤' in t['columns']:return 'quotes'
@@ -527,6 +571,9 @@ def merge(old,new,key):
         items={r[0] for r in new['tables'][1]['rows'] if all(map(real,r[1:]))}
         required={'上市成交金額（億元）','上市成交量（張）','台積電成交量（張）','台指期夜盤近月（口）','TSM ADR 成交量（股）'}
         new['status']='ok' if not missing and required<=items else 'partial'
+    if key=='etf':
+        if all(any(symbol in t['title'] and t['rows'] for t in new['tables']) for symbol in FUNDS):
+            new['status']='ok'
     if key=='ranking' and len(new['tables'])==12 and all(len(t['rows'])==3 for t in new['tables']):
         new['status']='ok';new['notes']=[]
     if key=='market':new['tables'][0]['rows'].sort(key=lambda r:NAMES.index(r[0]) if r[0] in NAMES else 100)
@@ -540,6 +587,14 @@ def reference_day(section,names):
                 if re.fullmatch(r'\d{4}-\d{2}-\d{2}',str(v)):return v
     return ''
 
+
+def prior_us(path,day):
+    try:
+        u=json.loads(path.read_text())['sections']['us']
+        rows=[r for t in u['tables'] for r in t['rows'] if t['columns'][-1]=='交易日']
+        if {r[0] for r in rows}==set(US) and all(r[-1]==day for r in rows) and u.get('movers'):
+            return u
+    except (ValueError,TypeError,KeyError,IndexError,OSError):return None
 
 def publish(new,twday,usday):
     path=REPORTS/(DATE+'.json')
@@ -556,10 +611,20 @@ def publish(new,twday,usday):
         incoming=new.get(k)
         if k=='watch' and twday:incoming=attempt(watchlist,sections['ranking'],twday)
         prev=sections.get(k)
+        # Reuse validated tables across consecutive reports for the SAME session only.
+        if not prev and twday and k in ('ranking','institution','margin','breadth'):
+            prev=next((v for archive in archived_sections(twday)
+                       if (v:=archive.get(k)) and v.get('status')=='ok' and twday in v.get('summary','') and rows_count(v)),None)
+        if not prev and usday and k=='us':
+            prev=next((v for path in sorted(REPORTS.glob('????-??-??.json'),reverse=True)[:10]
+                       if usday<path.stem<DATE and (v:=prior_us(path,usday))),None)
         if k=='market' and prev and incoming and ((twday and old_tw and old_tw!=twday) or (usday and old_us and old_us!=usday)):
             prev=None
         if k=='us' and usday and old_us and old_us!=usday:prev=None
         if k not in ('market','us','themes') and twday and old_tw and old_tw!=twday:prev=None
+        if k=='market' and prev and incoming and prev.get('status')=='ok' and old_tw==twday and old_us==usday:
+            # A same-session rerun must not undo a reviewed close, source or holiday note.
+            incoming=None
         val=merge(prev,incoming,k) or sec(notes.get(k,'來源待核對，稍後再更新。'),status='missing')
         if val!=prev:val['updated_at']=NOW.isoformat(timespec='seconds')
         print(k,val['status'],rows_count(val),flush=True)
@@ -612,15 +677,36 @@ def snapshot(session,code,postdate,day):
     data={'fundCode':code,'date':f'{dtp.year-1911}/{dtp.month:02d}/{dtp.day:02d}','specificDate':True}
     r=session.post('https://www.ezmoney.com.tw/ETF/Transaction/GetPCF',json=data,
                    headers={'Referer':LINKS['etf'],'X-Requested-With':'XMLHttpRequest'},timeout=(5,18))
+    r.raise_for_status()
     js=r.json()
-    if not js.get('asset'):raise ValueError('no official holdings for '+code+' '+day)
+    if not isinstance(js,dict) or not js.get('asset'):raise ValueError('no official holdings for '+code+' '+day)
     return equity_snapshot(js,code,day)
+
+def fund_asof(session,code,day):
+    # PCF is published for the next dealing day. A Saturday/holiday need not have its own file.
+    start=dt.date.fromisoformat(day)
+    candidates=[dt.date.fromisoformat(DATE)] if DATE>day else []
+    candidates.extend(start+dt.timedelta(days=i) for i in range(1,15))
+    tries=0
+    for target in dict.fromkeys(candidates):
+        if target.weekday()>=5:continue
+        tries+=1
+        try:
+            data=snapshot(session,code,target.isoformat(),day)
+            print('ETF',code,'posted',target,'holdings',day,'stocks',len(data),flush=True)
+            return data
+        except (ValueError,KeyError,StopIteration,TypeError,IndexError) as e:
+            print('ETF',code,'skip',target,str(e)[:80],flush=True)
+        except requests.HTTPError as e:
+            if e.response is None or e.response.status_code!=404:raise
+        if tries>=4:break
+    raise ValueError('no verified holdings for '+code+' '+day)
 
 def fund_table(symbol,code,pair):
     d,prev=pair[0][0],pair[1][0]
     with requests.Session() as sess:
         sess.get(LINKS['etf'],timeout=(5,15)).raise_for_status()
-        a=snapshot(sess,code,DATE,d)
+        a=fund_asof(sess,code,d)
         b=snapshot(sess,code,d,prev)
     rows=[]
     for c in sorted(set(a)|set(b)):
@@ -633,9 +719,26 @@ def fund_table(symbol,code,pair):
 
 def funds(pair):
     if len(pair)<2:return None
-    tables=[t for s,c in FUNDS.items() if (t:=attempt(fund_table,s,c,pair))]
-    return sec(pair[0][0]+' 與 '+pair[1][0]+' 兩日股票持股差額，非實際成交明細。',tables,
-               ['僅採統一投信資產明細中的股票股數，不使用申贖籃子或期貨名目本金。'],[('統一投信資產明細',LINKS['etf'])],
+    d,prev=pair[0][0],pair[1][0]
+    tables=[]
+    sources=[('統一投信資產明細',LINKS['etf'])]
+    notes=['持股變化以股票股數計算，不使用申贖籃子或期貨名目本金。']
+    for symbol,code in FUNDS.items():
+        item=attempt(fund_table,symbol,code,pair)
+        if not item:
+            for archive in archived_sections(d):
+                old=archive.get('etf',{})
+                if re.findall(r'\d{4}-\d{2}-\d{2}',old.get('summary',''))[:2]!=[d,prev]:continue
+                item=next((t for t in old.get('tables',[]) if symbol in t['title'] and t['rows']
+                           and t['columns']==['異動','股票','張數']),None)
+                if item:
+                    for src in old.get('sources',[]):
+                        ref=(src['title'],src['url'])
+                        if ref not in sources:sources.append(ref)
+                    print('ETF matched archive',symbol,d,prev)
+                    break
+        if item:tables.append(item)
+    return sec(d+' 與 '+prev+' 兩日股票持股差額，非實際成交明細。',tables,notes,sources,
                'ok' if len(tables)==2 else 'partial' if tables else 'missing')
 
 if __name__=='__main__':main()
