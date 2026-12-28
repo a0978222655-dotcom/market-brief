@@ -1,9 +1,9 @@
 {
   "date": "2026-12-29",
-  "generated_at": "2026-12-29T06:01:37+08:00",
+  "generated_at": "2026-12-29T07:05:00+08:00",
   "sections": {
     "market": {
-      "status": "ok",
+      "status": "partial",
       "summary": "台股 2026-12-28 · 美股 2026-12-28 常規交易收盤。",
       "tables": [
         {
@@ -144,7 +144,8 @@
         }
       ],
       "notes": [
-        "台指期取近月夜盤最後成交價，成交量與前一夜盤比較。美股成交量依資料源可取得欄位列示，指數本身不一定提供成交量。"
+        "台指期取近月夜盤最後成交價，成交量與前一夜盤比較。美股成交量依資料源可取得欄位列示，指數本身不一定提供成交量。",
+        "夜盤收盤及漲跌已交叉核對；觀測站顯示30,194口（不含鉅額且取樣可能不同），保留原採集報表30,195口，差1口尚待核對。"
       ],
       "sources": [
         {
@@ -162,9 +163,21 @@
         {
           "title": "FRED",
           "url": "https://fred.stlouisfed.org/series/NASDAQSOX"
+        },
+        {
+          "title": "期交所觀測站",
+          "url": "https://www.taifex.com.tw/eventTaifexTradingCenter/cht/index.do"
+        },
+        {
+          "title": "經濟日報夜盤",
+          "url": "https://money.udn.com/money/story/11112/9967499"
+        },
+        {
+          "title": "Reuters 美股收盤",
+          "url": "https://www.reuters.com/business/us-stock-futures-fall-cuba-strikes-looming-chip-curbs-sap-risk-appetite-2026-12-28/"
         }
       ],
-      "updated_at": "2026-12-29T06:00:59+08:00"
+      "updated_at": "2026-12-29T07:05:00+08:00"
     },
     "ranking": {
       "status": "ok",
@@ -889,12 +902,33 @@
         }
       ],
       "notes": [
-        "ANT 依既有追蹤代碼對應 Anthropic，與 Arista Networks（ANET）分開。SKHY 採美國掛牌標的。"
+        "ANT 依既有追蹤代碼對應 Anthropic，與 Arista Networks（ANET）分開。SKHY 採美國掛牌標的。",
+        "比較範圍僅指定13檔；Intel 收盤及 ANT 代號價格已交叉核對，其餘保留採集值，尚未逐檔獨立複核。"
       ],
       "sources": [
         {
           "title": "Yahoo Finance",
           "url": "https://finance.yahoo.com/"
+        },
+        {
+          "title": "Intel 收盤核對",
+          "url": "https://www.investing.com/equities/intel-corp-historical-data"
+        },
+        {
+          "title": "Intel 盤前消息",
+          "url": "https://www.tradingview.com/news/benzinga%3A787d89b11094b%3A0-why-is-intel-stock-falling-monday/"
+        },
+        {
+          "title": "Reuters CXMT",
+          "url": "https://www.reuters.com/technology/us-removes-cxmt-pentagons-list-chinese-military-companies-notice-shows-2026-12-28/"
+        },
+        {
+          "title": "SKHY 市場反應",
+          "url": "https://stockstotrade.com/news/sk-hynix-inc-american-depositary-shares-skhy-news-2026-12-28/"
+        },
+        {
+          "title": "ANT 收盤核對",
+          "url": "https://au.finance.yahoo.com/quote/ANT/history/"
         }
       ],
       "movers": {
@@ -904,7 +938,7 @@
           "date": "2026-12-28",
           "close": "58.44",
           "pct": "+2.40%",
-          "reason": "個股當日消息待查核。",
+          "reason": "12/28 盤前受對中晶片出口限制消息拖累，正常盤由低開轉為收漲；收盤價經 Investing.com 及 Yahoo 交叉確認。當日半導體類股回升，但尚無可靠證據將 Intel 漲幅歸因於單一公司事件。",
           "related": "2330 台積電、3037 欣興（晶圓代工及載板產業）"
         },
         "loser": {
@@ -913,19 +947,70 @@
           "date": "2026-12-28",
           "close": "121.48",
           "pct": "-2.37%",
-          "reason": "個股當日消息待查核。",
+          "reason": "12/28 路透報導美國國防部將中國 DRAM 廠長鑫存儲（CXMT）移出軍事企業名單，引發記憶體競爭加劇疑慮；同日市場報導指出 SK hynix 盤中承壓。此為已報導的市場因素，非唯一因果。",
           "related": "2408 南亞科、2344 華邦電、8299 群聯（記憶體產業）"
         }
       },
-      "updated_at": "2026-12-29T06:00:59+08:00"
+      "updated_at": "2026-12-29T07:05:00+08:00"
     },
     "themes": {
-      "status": "missing",
-      "summary": "新聞、財報及事件待晨間查核。",
-      "tables": [],
-      "notes": [],
-      "sources": [],
-      "updated_at": "2026-12-29T06:00:59+08:00"
+      "status": "partial",
+      "summary": "12/28 美股收盤及本週事件：地緣政治、晶片出口政策、記憶體競爭及聯準會紀要。",
+      "tables": [
+        {
+          "title": "重要事件",
+          "columns": [
+            "日期（美東）",
+            "事件",
+            "市場影響"
+          ],
+          "rows": [
+            [
+              "2026-12-28",
+              "美國對古巴採取軍事行動",
+              "風險偏好下降，旅遊及航空類股承壓，美股三大指數收跌。"
+            ],
+            [
+              "2026-12-28",
+              "對中先進晶片出口限制",
+              "政策不確定性壓抑科技股，半導體盤中走弱後回升；留意台灣晶圓代工與設備供應鏈。"
+            ],
+            [
+              "2026-12-28",
+              "CXMT 移出美國國防部名單",
+              "記憶體競爭疑慮升高；留意 DRAM、HBM 及台灣記憶體族群。"
+            ],
+            [
+              "2026-12-30",
+              "FOMC 會議紀要（預定）",
+              "觀察升息路徑及政策分歧。"
+            ],
+            [
+              "2026-12-31",
+              "美國初領失業救濟金（預定）",
+              "觀察勞動市場及利率預期。"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "CPI、非農下一次公布日期及公司財報行事曆尚未獨立核實。"
+      ],
+      "sources": [
+        {
+          "title": "Reuters 收盤",
+          "url": "https://www.reuters.com/business/us-stock-futures-fall-cuba-strikes-looming-chip-curbs-sap-risk-appetite-2026-12-28/"
+        },
+        {
+          "title": "AP 本週事件",
+          "url": "https://apnews.com/article/a810c9f2147ee8a8e9b1cfc45771f3fe"
+        },
+        {
+          "title": "Reuters CXMT",
+          "url": "https://www.reuters.com/technology/us-removes-cxmt-pentagons-list-chinese-military-companies-notice-shows-2026-12-28/"
+        }
+      ],
+      "updated_at": "2026-12-29T07:05:00+08:00"
     },
     "watch": {
       "status": "ok",
