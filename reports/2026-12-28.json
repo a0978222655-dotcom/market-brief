@@ -1,6 +1,6 @@
 {
   "date": "2026-12-28",
-  "generated_at": "2026-12-28T08:08:43+08:00",
+  "generated_at": "2026-12-28T08:09:58+08:00",
   "sections": {
     "market": {
       "status": "ok",
@@ -692,24 +692,26 @@
               1,
               "1815",
               "富喬",
-              "54,263.00"
+              "54,846.93"
             ],
             [
               2,
               "3105",
               "穩懋",
-              "38,492.00"
+              "38,865.62"
             ],
             [
               3,
               "6245",
               "立端",
-              "21,553.00"
+              "21,748.26"
             ]
           ]
         }
       ],
-      "notes": [],
+      "notes": [
+        "上櫃成交量沿用 12/24 櫃買中心收盤行情的成交股數，與單一交易時段的統計口徑不同。"
+      ],
       "sources": [
         {
           "title": "TWSE",
@@ -718,9 +720,13 @@
         {
           "title": "TPEx",
           "url": "https://www.tpex.org.tw/openapi/"
+        },
+        {
+          "title": "櫃買中心上櫃股票行情",
+          "url": "https://www.tpex.org.tw/web/stock/aftertrading/daily_close_quotes/stk_quote_result.php?l=zh-tw&o=htm&d=115/12/24"
         }
       ],
-      "updated_at": "2026-12-28T08:05:16+08:00"
+      "updated_at": "2026-12-28T08:09:58+08:00"
     },
     "etf": {
       "status": "ok",

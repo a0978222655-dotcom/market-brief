@@ -276,6 +276,10 @@ h2{font-size:20px}
 }
 @media(max-width:365px){.study-table td,.study-table th{font-size:11px}.study-datum b{font-size:14px}}
 
+#section-market .tablewrap{max-width:100%;overflow-x:auto}
+#section-market .tablewrap :is(td,th):not(:first-child){white-space:nowrap;overflow-wrap:normal}
+#section-market .tablewrap :is(td,th):first-child{min-width:6.8em}
+#brief-view .last-known{color:#865409;font-size:13px;font-weight:600;line-height:1.55;margin:8px 0}
 </style></head><body><header class="mast"><div class="mast-inner">
   <div class="brand">
     <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
@@ -344,7 +348,47 @@ h2{font-size:20px}
 const defs=[['market','全球指數','DJI、NASDAQ、S&P 500、SOX、台指期夜盤、TSM ADR、加權、2330；成交量及成交金額比較。'],['etf','主動 ETF','00981A、00403A：加碼、減碼、新增、出清；各股張數及比較日期。'],['institution','法人金額','上市、上櫃外資、投信、自營商買賣超及合計。'],['margin','融資餘額','上市、上櫃融資餘額、日增減及兩市場合計。'],['ranking','法人個股','三大法人合計、外資、投信各自上市與上櫃買賣超前三名，共 36 筆排名；排除債券、金融及 ETF。'],['breadth','市場強弱','漲跌停家數與前交易日比較；成交量前三名。'],['us','美股連動','追蹤指定美股、最大漲跌幅原因與台股相關供應鏈。'],['themes','新聞與消息','CPI、FOMC、非農、財報、重要人物與公司消息；整理市場影響。'],['watch','五檔觀察股','暫行觀察清單，待設定正式推薦條件。']];
 const $=s=>document.getElementById(s), el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x};let reports={},current=null,active='all',installEvent=null;const dateRE=/^\d{4}-\d{2}-\d{2}$/;function valid(r){return r&&dateRE.test(r.date)&&r.sections&&typeof r.sections==='object'}function loadLocal(){try{const o=JSON.parse(localStorage.getItem('marketBriefReports')||'{}');for(const [k,r] of Object.entries(o))if(valid(r))reports[k]=r}catch{}}function saveLocal(){try{localStorage.setItem('marketBriefReports',JSON.stringify(reports))}catch{}}function updateDates(preferred){const keys=Object.keys(reports).sort().reverse();$('dates').replaceChildren();if(!keys.length)$('dates').append(new Option('尚無報告',''));else for(const k of keys)$('dates').append(new Option(k===keys[0]?'最新 · '+k:k,k));$('dates').value=keys.includes(preferred)?preferred:keys[0]||'';current=reports[$('dates').value]||null;render()}function makeNav(){const n=$('nav');n.replaceChildren();defs.forEach(([k],i)=>{const b=el('button',CHINESE_NUM[i]+'・'+SHORT_NAV[i],k===active?'active':'');b.type='button';b.setAttribute('aria-pressed',String(k===active));b.onclick=()=>{active=k;makeNav();render();$('section-'+k)?.scrollIntoView({block:'start',behavior:'smooth'})};n.append(b)})}function makeTable(t){let wrap=el('div',null,'tablewrap'),table=el('table'),head=el('thead'),tr=el('tr');for(const c of t.columns||[])tr.append(el('th',String(c)));head.append(tr);table.append(head);let body=el('tbody');for(const row of t.rows||[]){let tr=el('tr');for(const v of row){const s=v==null?'—':String(v);let cell=el('td',s);if(/^\+\d/.test(s))cell.className='up';if(/^[-−]\d/.test(s))cell.className='down';tr.append(cell)}body.append(tr)}table.append(body);wrap.append(table);return wrap}function compactMarketTable(t){const c=t.columns||[],name=c.indexOf('名稱'),date=c.indexOf('交易日'),close=c.indexOf('收盤'),change=c.indexOf('漲跌'),pct=c.indexOf('漲跌幅');if([name,date,close,change,pct].some(i=>i<0))return makeTable(t);const x=makeTable({columns:['商品','收盤','漲跌','漲跌幅'],rows:(t.rows||[]).map(r=>[r[name],r[close],r[change],r[pct]])});x.classList.add('market-compact');x.querySelectorAll('tbody tr').forEach((tr,i)=>{const d=String(t.rows[i][date]??'');if(d)tr.cells[0].append(el('small',d.replace(/^\d{4}-/,'').replace(/-/g,'/'),'market-date'))});return x}
 function renderMovers(p,s){const grid=el('div',null,'mover-grid');for(const [k,label,cl] of [['gainer','最大漲幅','up'],['loser','最大跌幅','down']]){const m=s.movers?.[k],card=el('div',null,'mover-card');card.append(el('h3',label));if(m){card.append(el('b',m.symbol+' '+(m.name||'')+' '+m.pct,cl),el('p',(m.date||'')+' · 收盤 '+(m.close||'—'),'muted'),el('p','漲跌原因','reason-title'),el('p',m.reason||'尚無可核實的當日事件，不能推斷因果。'),el('p','台股關聯','reason-title'),el('p',m.related||'尚未確認相關個股。'))}else card.append(el('p','完整同日行情不足，未認定排名。','muted'));grid.append(card)}p.append(grid);const d=el('details',null,'compact-detail');d.append(el('summary','展開全部追蹤美股收盤資料'));for(const t of s.tables||[]){if(t.title)d.append(el('h3',t.title));d.append(makeTable(t))}if(s.tables?.length)p.append(d)}
-function renderSubreports(p,key,s){const groups=key==='etf'?['00981A','00403A']:['三大法人合計','外資','投信'];for(const group of groups){const box=el('div',null,'subreport');box.append(el('h3',group));let tables=[];if(key==='etf'){for(const t of s.tables||[]){const i=t.columns?.indexOf('基金')??-1;if(i>=0){const rows=(t.rows||[]).filter(r=>String(r[i])===group).map(r=>r.filter((_,j)=>j!==i));if(rows.length)tables.push({...t,title:'持股異動',columns:t.columns.filter((_,j)=>j!==i),rows})}else if(t.title?.includes(group))tables.push(t)}}else{tables=(s.tables||[]).filter(t=>t.group===group||(!t.group&&group==='三大法人合計'&&!/^(外資|投信)/.test(t.title||''))||(!t.group&&(t.title||'').startsWith(group)))}if(tables.length){for(const t of tables){if(t.title)box.append(el('h4',t.title));box.append(makeTable(t))}}else box.append(el('p','尚無可核對的當日資料','muted'));p.append(box)}}
+// Reference data is display-only. Never merge past figures into a newer report or its completion count.
+const priorIssues=new Map();
+function priorFor(report,read){
+  for(const day of [...priorIssues.keys()].sort().reverse()){
+    if(day>=report.date||Date.parse(report.date)-Date.parse(day)>10*86400000)continue;
+    const value=read(priorIssues.get(day));
+    if(value)return value;
+  }
+}
+function getNight(report){
+  return marketRows(report?.sections?.market).find(x=>x.name==='台指期夜盤'&&numberVal(x.close)>0&&String(x.date).includes('夜盤'));
+}
+function getFund(report,code){
+  const s=report?.sections?.etf,dates=String(s?.summary||'').match(/\d{4}-\d{2}-\d{2}/g);
+  const t=s?.tables?.find(t=>t.title?.includes(code)&&t.columns?.includes('張數')&&t.rows?.length);
+  if(t&&dates?.length>=2&&dates[0]>dates[1])return {t,dates};
+}
+async function loadReferences(report,dates,ticket){
+  const needed=[];
+  if(!getNight(report))needed.push(getNight);
+  for(const code of ['00981A','00403A'])if(!getFund(report,code))needed.push(r=>getFund(r,code));
+  if(!needed.length)return;
+  for(const day of dates.filter(d=>d<report.date&&Date.parse(report.date)-Date.parse(d)<=10*86400000).slice(0,5)){
+    if(ticket!==version||current!==report)return;
+    if(!priorIssues.has(day)){
+      try{
+        const r=await readReport(day);
+        if(!valid(r)||r.date!==day)continue;
+        priorIssues.set(day,r);
+      }catch{continue}
+    }
+    if(needed.every(read=>priorFor(report,read)))break;
+  }
+  if(current===report&&ticket===version&&needed.some(read=>priorFor(report,read)))render();
+}
+function renderSubreports(p,key,s){const groups=key==='etf'?['00981A','00403A']:['三大法人合計','外資','投信'];for(const group of groups){const box=el('div',null,'subreport');box.append(el('h3',group));let tables=[];if(key==='etf'){for(const t of s.tables||[]){const i=t.columns?.indexOf('基金')??-1;if(i>=0){const rows=(t.rows||[]).filter(r=>String(r[i])===group).map(r=>r.filter((_,j)=>j!==i));if(rows.length)tables.push({...t,title:'持股異動',columns:t.columns.filter((_,j)=>j!==i),rows})}else if(t.title?.includes(group))tables.push(t)}}else{tables=(s.tables||[]).filter(t=>t.group===group||(!t.group&&group==='三大法人合計'&&!/^(外資|投信)/.test(t.title||''))||(!t.group&&(t.title||'').startsWith(group)))}if(tables.length){for(const t of tables){if(t.title)box.append(el('h4',t.title));box.append(makeTable(t))}}else{
+  const past=key==='etf'&&priorFor(current,r=>getFund(r,group));
+  if(past){
+    box.append(el('p','本期持股待核。上次可查異動為 '+past.dates[0]+' 與 '+past.dates[1]+' 的差額。','last-known'),makeTable(past.t));
+  }else box.append(el('p','尚未取得兩個交易日的持股明細。','muted'));
+}p.append(box)}}
 
 const CHINESE_NUM=['一','二','三','四','五','六','七','八','九'];
 const SHORT_NAV=['指數總覽','主動 ETF','三大法人','融資餘額','法人個股','漲跌停・量','美股個股','新聞與消息','推薦五股'];
@@ -365,7 +409,20 @@ function twTime(value,dateOnly=false){
  return dateOnly?day:day+' '+parts.hour+':'+parts.minute;
 }
 function renderHero(){const host=$('market-hero');host.replaceChildren();const s=current?.sections?.market,rows=marketRows(s),x=rows.find(r=>/^(加權|台灣加權|台股加權|TAIEX)/.test(r.name));const meta=$('report-meta');meta.textContent=current?'報告日期 '+current.date+(current.generated_at?' · 資料時間 '+twTime(current.generated_at)+'（台灣）':''):'尚未載入報告';if(!current)return;const box=el('div',null,'hero'),left=el('div'),right=el('div',null,'hero-volume');left.append(el('small','台股加權指數'+(x?.date?' · '+x.date:'')),el('div',val(x?.close),'hero-price '+trend(x?.pct)),el('div',deltaText(x?.change,x?.pct),'numface '+trend(x?.pct)));let v,chg;for(const t of s?.tables||[]){let c=t.columns||[],a=c.indexOf('金額'),b=c.indexOf('較前日');if(a>=0&&t.rows?.length){v=t.rows[0][a];chg=t.rows[0][b];break}const row=t.rows?.find(r=>/^(?:上市|大盤|台股)?成交(?:金額|額|值)/.test(String(r[0])));if(row){v=row[1];const j=c.findIndex(x=>/^(較前日|增減|日增減)/.test(x)&&!x.includes('%'));chg=j<0?undefined:row[j];break}}right.append(el('small','上市成交金額'),el('b',v==null?'—':val(v)+' 億','numface'));let nv=numberVal(v),nc=numberVal(chg),prev=nv!==null&&nc!==null?nv-nc:null;let msg=nc===null?'較前日 —':'較前日 '+(nc>=0?'增加 ':'減少 ')+Math.abs(nc).toLocaleString('en-US',{maximumFractionDigits:2})+' 億'+(prev>0?' ('+(nc/prev*100).toFixed(2)+'%)':'');right.append(el('div',msg,'numface '+trend(chg)));box.append(left,right);host.append(box)}
-function renderMarket(p,s){const rows=marketRows(s);if(rows.length){const g=el('div',null,'dashboard-grid');rows.forEach(r=>g.append(quoteTile(r)));p.append(g)}for(const t of s.tables||[]){if(t.columns?.includes('收盤')&&t.columns?.includes('交易日'))continue;const data=t.rows.filter(r=>!isOtherTX(r[0]));if(!data.length)continue;if(t.title)p.append(el('h3',t.title));p.append(makeTable({...t,rows:data}))}}
+function renderMarket(p,s){const rows=marketRows(s);if(rows.length||priorFor(current,getNight)){const g=el('div',null,'dashboard-grid');if(!rows.some(r=>r.name==='台指期夜盤'))rows.push({name:'台指期夜盤'});
+rows.forEach(r=>{
+  if(r.name!=='台指期夜盤'||numberVal(r.close)>0){g.append(quoteTile(r));return}
+  const previous=priorFor(current,getNight);
+  if(previous){
+    const card=quoteTile(previous);
+    card.prepend(el('div','本期資料待核 · 上次可查夜盤','last-known'));
+    g.append(card);
+  }else{
+    const card=el('div',null,'dashboard-card');
+    card.append(el('div','台指期夜盤','quote-label'),el('div','尚未取得盤後收盤資料','last-known'),el('small',r.date||'','quote-date'));
+    g.append(card);
+  }
+});p.append(g)}for(const t of s.tables||[]){if(t.columns?.includes('收盤')&&t.columns?.includes('交易日'))continue;const data=t.rows.filter(r=>!isOtherTX(r[0]));if(!data.length)continue;if(t.title)p.append(el('h3',t.title));p.append(makeTable({...t,rows:data}))}}
 function renderInstitution(p,s){for(const t of s.tables||[]){const c=t.columns||[],i=c.indexOf('法人'),l=c.indexOf('上市'),o=c.indexOf('上櫃'),a=c.findIndex(v=>['兩市合計','合計'].includes(v));let tt=t;if([i,l,o,a].every(v=>v>=0)){const keys=['外資','投信','自營商','合計'];const mapped=keys.map(k=>t.rows.find(r=>String(r[i]).replace('三大法人','')===k));tt={columns:['市場','外資','投信','自營','合計'],rows:[['上市',...mapped.map(r=>r?.[l])],['上櫃',...mapped.map(r=>r?.[o])],['合計',...mapped.map(r=>r?.[a])]]}}const node=makeTable(tt);node.classList.add('institution-table');p.append(node)}p.append(el('small','單位：億元（買賣超）。沿用報告原始統計口徑。','muted'))}
 function renderMargin(p,s){for(const t of s.tables||[]){const c=t.columns||[],m=c.indexOf('市場'),v=c.findIndex(k=>['餘額','今日餘額'].includes(k)),d=c.findIndex(k=>['日增減','增減'].includes(k));if([m,v,d].some(x=>x<0)){p.append(makeTable(t));continue}const g=el('div',null,'margin-grid');for(const r of t.rows||[]){const n=numberVal(r[d]),card=el('div',null,'dashboard-card');card.append(el('div',r[m]+'融資餘額','quote-label'),el('div',val(r[v])+' 億','stat-value'),el('div',n===null?'較前日 —':'較前日 '+(n>=0?'增加 ':'減少 ')+Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:3})+' 億','quote-delta '+trend(r[d])));g.append(card)}p.append(g)}}
 const wholeLots = new Intl.NumberFormat('en-US', {maximumFractionDigits: 0, signDisplay: 'exceptZero'});
@@ -422,10 +479,11 @@ async function refresh(manual=false){
    if(ticket!==version)return;
    const cached=reports[fresh.date];
    const changed=!cached||cached.generated_at!==fresh.generated_at||JSON.stringify(cached.sections)!==JSON.stringify(fresh.sections);
-   if(!manual&&!changed&&current?.date===fresh.date&&$('coverage').textContent.includes('完整')&&$('coverage').textContent.includes('今日版')===(current.date<twTime(Date.now(),true))){$('status').textContent='已是最新版本';return}
+   if(ticket>1&&!manual&&!changed&&current?.date===fresh.date&&$('coverage').textContent.includes('完整')&&$('coverage').textContent.includes('今日版')===(current.date<twTime(Date.now(),true))){$('status').textContent=fresh.date<twTime(Date.now(),true)?'最新可用晨報為 '+fresh.date+'，以各欄交易日為準。':'已是最新版本';return}
    if(!cached||!(Date.parse(cached.generated_at)>Date.parse(fresh.generated_at)))reports[fresh.date]=fresh;
    saveLocal();drawDates('');
-   $('status').textContent=fresh.date===calendarDates[0]?'已同步 '+fresh.date+' 晨報。':'最新檔案未取得，顯示上次可用版本。';
+   if(current?.date===fresh.date)void loadReferences(current,calendarDates,ticket);
+   $('status').textContent=fresh.date===calendarDates[0]?(fresh.date<twTime(Date.now(),true)?'最新可用晨報為 '+fresh.date+'，以各欄交易日為準。':'已同步 '+fresh.date+' 晨報。'):'最新檔案未取得，顯示上次可用版本。';
  }catch{
    if(ticket===version){$('status').textContent='連線失敗，請稍後重試。';$('coverage').textContent=current?'連線失敗 · 顯示已儲存的 '+current.date+' 晨報':'目前無法取得報告，請稍後重試。'}
  }finally{syncing=false;$('refresh').disabled=false}
@@ -434,7 +492,7 @@ $('dates').onchange=async()=>{
  const day=$('dates').value;const ticket=++version;historyMode=day!==calendarDates[0];
  try{const r=await readReport(day);if(ticket!==version)return;if(!valid(r)||r.date!==day)throw Error();reports[day]=r;saveLocal()}catch{}
  if(ticket!==version)return;
- if(reports[day])drawDates(day);else{$('dates').value=current?.date||'';$('coverage').textContent='無法載入 '+day+'，仍顯示原報告。'}
+ if(reports[day]){drawDates(day);void loadReferences(current,calendarDates,ticket)}else{$('dates').value=current?.date||'';$('coverage').textContent='無法載入 '+day+'，仍顯示原報告。'}
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 window.addEventListener('online',()=>refresh());

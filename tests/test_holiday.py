@@ -76,3 +76,24 @@ class HolidayTests(TestCase):
         self.assertEqual((q[2:],v,contract),(['37,988.00','-299.00','-0.78%'],19442,'202701'))
         for invalid in [page.replace('盤後','一般'),page.replace('12/24','12/23'),page.replace('-0.78','+0.78')]:
             with self.assertRaises(ValueError):g.parse_night(invalid.encode(),'2026-12-24')
+
+    def test_stop_slow_retries_before_publication(self):
+        with patch.object(g,'COLLECT_UNTIL',1000), patch.object(g.time,'monotonic',return_value=990):
+            self.assertEqual(g.request_timeout(6,30),(6,4))
+            self.assertEqual(g.request_timeout(5,2),(5,2))
+        with patch.object(g,'COLLECT_UNTIL',1000), patch.object(g.time,'monotonic',return_value=999), patch.object(g.requests,'get') as network:
+            with self.assertRaises(TimeoutError):g.fetch('https://example.org')
+            network.assert_not_called()
+
+    def test_otc_archive_preserves_whole_session_basis(self):
+        day='2026-12-24'
+        rows=[(i*1000+100,str(1000+i),'test') for i in range(401)]
+        roster={code for _,code,_ in rows}
+        raw=[{'SecuritiesCompanyCode':c,'TradingShares':v,'CompanyName':n} for v,c,n in rows]
+        with patch.object(g,'roster',return_value=roster),patch.object(g,'checked',return_value=raw):
+            full=g.most_active('上櫃',self.pair)
+        self.assertEqual(full['rows'][0],[1,'1400','test','400.10'])
+        archive={'market':sample_market(day),'breadth':g.sec(day,[full],status='ok')}
+        with patch.object(g,'roster',return_value=roster),patch.object(g,'checked',side_effect=TimeoutError),patch.object(g,'archived_sections',return_value=[archive]),patch.object(g,'get') as request:
+            self.assertEqual(g.most_active('上櫃',self.pair),full)
+            request.assert_not_called()

@@ -13,16 +13,25 @@ US={'MU':'美光','ANT':'Anthropic','SKHY':'SK hynix','SNDK':'SanDisk','NVDA':'N
 IDX={'^DJI':'道瓊','^IXIC':'NASDAQ','^GSPC':'S&P 500','^SOX':'費半','TSM':'台積電 ADR'}
 LINKS={'tw':'https://www.twse.com.tw/zh/trading/historical/mi-index.html','otc':'https://www.tpex.org.tw/openapi/','ta':'https://www.taifex.com.tw/cht/3/futDailyMarketReport','etf':'https://www.ezmoney.com.tw/ETF/Transaction/PCF','fed':'https://www.federalreserve.gov/newsevents/pressreleases.htm','bls':'https://www.bls.gov/bls/newsrels.htm'}
 OTC_LOCK=threading.Lock()
+# Leave time for validating, saving and deploying the successful sources if another stalls.
+COLLECT_UNTIL=None
+def request_timeout(connect,read):
+    if COLLECT_UNTIL is None:return (connect,read)
+    left=COLLECT_UNTIL-time.monotonic()
+    if left<connect+1:raise TimeoutError('collection deadline reached')
+    return (connect,min(read,left-connect))
+
 def get(url,params=None):
     if 'www.tpex.org.tw' in url:
         with OTC_LOCK:
+            request_timeout(1,1)
             time.sleep(0.65)
             return fetch(url,params)
     return fetch(url,params)
 def fetch(url,params=None):
     for attempt in range(2):
         try:
-            r=requests.get(url,params=params,headers={'User-Agent':'MarketBriefResearch/1.0','Accept':'application/json, text/xml, */*'},timeout=(6,30 if "tpex.org.tw" in url else 17));r.raise_for_status();return r
+            r=requests.get(url,params=params,headers={'User-Agent':'MarketBriefResearch/1.0','Accept':'application/json, text/xml, */*'},timeout=request_timeout(6,30 if "tpex.org.tw" in url else 17));r.raise_for_status();return r
         except requests.RequestException as error:
             if error.response is not None and 400<=error.response.status_code<500:raise
             if attempt==1:raise
@@ -207,16 +216,29 @@ def rank_otc(d,allowed):
     if len(out)<300:raise ValueError('OTC detail incomplete')
     return out
 
-def otc_volumes(d,names):
+def otc_top_three(d,names):
     try:
-        return [(num(r['TradingShares']),r['SecuritiesCompanyCode'],r['CompanyName']) for r in checked(OTC+'/tpex_mainboard_daily_close_quotes',d,400) if r['SecuritiesCompanyCode'] in names]
+        rows=checked(OTC+'/tpex_mainboard_daily_close_quotes',d,400)
+        data=[(num(r['TradingShares']),r['SecuritiesCompanyCode'],r['CompanyName']) for r in rows if r['SecuritiesCompanyCode'] in names]
+        return volume_table('上櫃',data)
     except Exception as e:
-        print('retrying OTC volume from dated report',type(e).__name__)
+        print('checking same-session OTC totals before using the dated report',type(e).__name__)
+        for sections in archived_sections(d):
+            prior=sections.get('breadth',{})
+            if prior.get('status')!='ok' or d not in prior.get('summary',''):continue
+            for t in prior.get('tables',[]):
+                if t.get('basis')!='dated' and t.get('title')=='上櫃成交量前三' and t.get('columns')==['名次','代號','名稱','張數'] and len(t['rows'])==3:
+                    if all(r[1] in names and num(r[3])>0 for r in t['rows']):
+                        # The fallback report has a different volume definition.
+                        return t
     x=get('https://www.tpex.org.tw/www/zh-tw/afterTrading/otc',{'date':d.replace('-','/'),'type':'EW','response':'json'}).json()
     t=x['tables'][0]
     if dateparse(t.get('date') or x.get('date'))!=d:raise ValueError('wrong volume date')
     c,n,v=col(t,'代號'),col(t,'名稱'),col(t,'成交股數')
-    return [(num(r[v]),r[c].strip(),r[n].strip()) for r in t['data'] if r[c].strip() in names]
+    rows=[(num(r[v]),r[c].strip(),r[n].strip()) for r in t['data'] if r[c].strip() in names]
+    result=volume_table('上櫃',rows)
+    result['basis']='dated'
+    return result
 
 def watchlist(rank,d):
     tabs=[t for t in rank['tables'] if t.get('group')=='三大法人合計' and '買超' in t['title']]
@@ -234,7 +256,7 @@ def chart(sym):
         try:
             url='https://'+host+'.finance.yahoo.com/v8/finance/chart/'+quote(sym,safe='')
             j=requests.get(url,params={'range':'10d' if host=='query1' else '1mo','interval':'1d','includePrePost':'false'},
-                           headers={'User-Agent':'MarketBriefResearch/2.0'},timeout=(4,10)).json()['chart']['result'][0]
+                           headers={'User-Agent':'MarketBriefResearch/2.0'},timeout=request_timeout(4,10)).json()['chart']['result'][0]
             meta=j['meta']
             if meta['symbol']!=sym or meta['exchangeTimezoneName']!='America/New_York':raise ValueError('wrong instrument')
             if sym in US or sym=='TSM':
@@ -455,8 +477,10 @@ def previous_limits(d):
 
 def most_active(m,pair):
     names=roster(m)
-    if m=='上市':data=[(p[3],c,p[0]) for c,p in twstock(pair[0][1]).items() if c in names]
-    else:data=otc_volumes(pair[0][0],names)
+    if m=='上櫃':return otc_top_three(pair[0][0],names)
+    return volume_table(m,[(p[3],c,p[0]) for c,p in twstock(pair[0][1]).items() if c in names])
+
+def volume_table(m,data):
     if len(data)<400:raise ValueError('volume list incomplete')
     return table(m+'成交量前三',['名次','代號','名稱','張數'],[[i,c,n,fmt(v/1000)] for i,(v,c,n) in enumerate(sorted(data,reverse=True)[:3],1)])
 
@@ -474,7 +498,8 @@ def breadth_full(pair):
     for m in ['上市','上櫃']:
         t=attempt(most_active,m,pair)
         if t:ts.append(t)
-    return sec(d+' 漲跌停及普通股成交量。',ts,[],[('TWSE',LINKS['tw']),('TPEx',LINKS['otc'])],
+    notes=['上櫃成交量採櫃買中心指定日期行情，與全日彙總的統計範圍可能不同。'] if any(t.get('basis')=='dated' for t in ts) else []
+    return sec(d+' 漲跌停及普通股成交量。',ts,notes,[('TWSE',LINKS['tw']),('TPEx',LINKS['otc'])],
                'ok' if len(ts)==3 and len(rows)==3 and pt and po else 'partial' if rows or len(ts)>1 else 'missing')
 
 
@@ -622,7 +647,7 @@ def publish(new,twday,usday):
             prev=None
         if k=='us' and usday and old_us and old_us!=usday:prev=None
         if k not in ('market','us','themes') and twday and old_tw and old_tw!=twday:prev=None
-        if k=='market' and prev and incoming and prev.get('status')=='ok' and old_tw==twday and old_us==usday:
+        if k=='market' and prev and incoming and prev.get('status')=='ok' and old_tw and old_us and (not twday or old_tw==twday) and (not usday or old_us==usday):
             # A same-session rerun must not undo a reviewed close, source or holiday note.
             incoming=None
         val=merge(prev,incoming,k) or sec(notes.get(k,'來源待核對，稍後再更新。'),status='missing')
@@ -641,6 +666,8 @@ def publish(new,twday,usday):
     (REPORTS/'index.json').write_text(json.dumps({'dates':dates},separators=(',',':'))+'\n')
 
 def main():
+    global COLLECT_UNTIL
+    COLLECT_UNTIL=time.monotonic()+240
     with ThreadPoolExecutor(7) as pool:
         usa=pool.submit(attempt,us_data)
         pair=daypair()
@@ -676,7 +703,7 @@ def snapshot(session,code,postdate,day):
     dtp=dt.date.fromisoformat(postdate)
     data={'fundCode':code,'date':f'{dtp.year-1911}/{dtp.month:02d}/{dtp.day:02d}','specificDate':True}
     r=session.post('https://www.ezmoney.com.tw/ETF/Transaction/GetPCF',json=data,
-                   headers={'Referer':LINKS['etf'],'X-Requested-With':'XMLHttpRequest'},timeout=(5,18))
+                   headers={'Referer':LINKS['etf'],'X-Requested-With':'XMLHttpRequest'},timeout=request_timeout(5,18))
     r.raise_for_status()
     js=r.json()
     if not isinstance(js,dict) or not js.get('asset'):raise ValueError('no official holdings for '+code+' '+day)
@@ -705,7 +732,7 @@ def fund_asof(session,code,day):
 def fund_table(symbol,code,pair):
     d,prev=pair[0][0],pair[1][0]
     with requests.Session() as sess:
-        sess.get(LINKS['etf'],timeout=(5,15)).raise_for_status()
+        sess.get(LINKS['etf'],timeout=request_timeout(5,15)).raise_for_status()
         a=fund_asof(sess,code,d)
         b=snapshot(sess,code,d,prev)
     rows=[]
