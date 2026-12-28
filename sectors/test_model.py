@@ -38,6 +38,17 @@ class Safety(unittest.TestCase):
             save(p,{'valid':1})
             with self.assertRaises(ValueError):save(p,{})
             self.assertEqual(load(p),{'valid':1})
+    def test_unique_denominator(self):
+        days=['2026-12-23','2026-12-24']
+        data=load(archive('L',days[-1]))
+        if not data or not archive('O',days[-1]).exists():self.skipTest('requires real session')
+        book=catalog()
+        prices=[{**load(archive('L',d),{}),**load(archive('O',d),{})} for d in days]
+        funds=[{**load(archive('F',d),{}),**load(archive('G',d),{})} for d in days]
+        stats=compute(book,days,[p.pop('index') for p in prices],prices,funds,{},load(ARC/'actions.json.gz',{}))
+        self.assertAlmostEqual(sum(x['share'] for x in stats['ranks'].values() if x.get('share') is not None),100)
+        self.assertEqual(sum(x['n'] for x in stats['ranks'].values()),len(book['stocks']))
+        self.assertEqual(stats['market'][-1],total(s.get('amt') for s in book['stocks'].values()))
     def test_master(self):
         b=catalog()
         self.assertGreaterEqual(len(b['groups'])-1,30)

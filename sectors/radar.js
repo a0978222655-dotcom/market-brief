@@ -198,13 +198,13 @@ function groupView(g){
  '<p>'+esc(m.product)+'。'+esc(m.supply)+'</p>'+(+g?'<p><b>動能與展望　</b>'+esc(m.driver)+'。追蹤成交占比 '+pp(x.pp)+' 與上漲廣度 '+fmt(x.width,1)+'% 能否同步持續。</p><p><b>台灣優勢　</b>'+esc(m.edge)+'　<b>國際同業　</b>'+esc(m.peers)+'</p><p><b>主要風險　</b>'+esc(m.risk)+'</p>':'')+
  row(tags.map(t=>go('#tag/'+t,esc(D.tags[t]),'tag')).join(' '))+note(ext(D.sources[m.key]?.[1],'櫃買中心產業價值鏈')+'　業務題材僅表示成分股涉及的環節。')+'</div>')+
  grid((+g?scoreBox(g):panel(h('待分類')+note('保留官方名冊，等待補足公司業務證據。')))+panel(h('量化指標股')+indicators.map(([t,why,f,format])=>{let c=order(a,c=>f(S[c]))[0];return list('<b>'+t+'</b><br>'+dim(why),c?sl(c)+'　'+format(f(S[c])):'—')}).join('')))+
- indexChart(g)+panel(details('近 30 天重大訊息與事件',newsFor(all),true))+
+ indexChart(g)+panel(details('近 30 天重大訊息與事件',newsFor(all),true)+details('海外同業與產業動態',keys(D.us).filter(k=>D.us[k].ids.includes(+g)).map(k=>go('#us/'+k,k+' · '+esc(D.us[k].logic))+((D.usNews?.[k]||[]).slice(0,2).map(([d,title,url,src])=>note(esc(d+' · '+src)+' '+ext(url,title))).join('')||note('本月暫無公告'))).join('')||note('未建立相關美股樣本。')))+
  panel(bar(h('完整成分股 · '+a.length),row(go('#stocks','同業比較','btn')+csv('group')))+stockTable(a,'group'))+
  (all.length>a.length?panel(bar(h('跨族群關聯 · '+(all.length-a.length)),csv('extra'))+note('次要業務或供應鏈交集，不重複計入上方統計。')+stockTable(all.filter(c=>S[c].g!=g),'extra')):'')
 }
 function evidence(c){
  const s=S[c],u=s.m==='上櫃'?'O':'L'
- return note(esc(s.basis)+' · 名冊 '+esc(s.rosterDay)+'　'+ext(D.rosters[u],'公司名冊')+'　'+ext(s.url,'公司官網')+'　'+ext(u==='L'?'https://www.twse.com.tw/pdf/ch/'+c+'_ch.pdf':'https://ic.tpex.org.tw/company_basic.php?stk_code='+c,'公司資料')+'　研究查核 '+D.checked)+
+ return note(esc(s.basis)+' · 名冊 '+esc(s.rosterDay)+'　'+ext(D.rosters[u],'公司名冊')+'　'+ext(s.url,'公司官網')+'　'+ext(s.profile||(u==='L'?'https://www.twse.com.tw/pdf/ch/'+c+'_ch.pdf':'https://ic.tpex.org.tw/company_basic.php?stk_code='+c),'公司資料')+'　研究查核 '+D.checked)+
  s.roles.map(([k,p])=>note(ext(D.sources[k][1],D.sources[k][0])+' · '+esc(p)+' · '+D.sources[k][2])).join('')+
  s.refs.map(i=>{let [,t,cust,label,url]=D.evidence[i];return note((cust?'公開客戶 '+esc(cust)+' · ':'')+ext(url,label)+' · '+D.checked)}).join('')
 }
@@ -235,7 +235,7 @@ function supply(){
  const g=+pref.chain,m=G[g],a=member(g,true),buckets={}
  for(let c of a){let s=S[c],name=s.roles.find(r=>r[0]===m.key)?.[1]||s.p||s.o;(buckets[name]??=[]).push(c)}
  let steps=({7:['晶片設計:2,3','晶片製造:1','晶片封裝:6','電路板與基材:9,10,11','系統組裝:7','散熱:8','電源:16','高速傳輸:13,14,32','基礎建設:17'],1:['設計:2,3','材料與設備:4,5','製造:1','封測:6','系統:7,34'],13:['磊晶、光纖與模組:13','共同封裝與製造:6,1','交換器:14','資料中心:7'],9:['玻纖與銅箔基板:11','電路板:9','載板:10','系統:7,34'],12:['晶圓:1','記憶體及控制器:12','封測:6','儲存與系統:7,34']})[g]
- const product=c=>list(sl(c)+' '+info(c)+'<br>'+dim(esc(S[c].activity||S[c].p||'產品待查核')),row((S[c].roles.slice(0,1).map(([k,s])=>ext(D.sources[k][1],D.sources[k][0])).join('')||ext(D.rosters[S[c].m==='上櫃'?'O':'L'],'名冊'))+' '+ext(S[c].url,'官網')))
+ const product=c=>list(sl(c)+' '+info(c)+'<br>'+dim(esc(S[c].activity||S[c].p||'產品待查核')),row((S[c].roles.slice(0,1).map(([k,s])=>ext(D.sources[k][1],D.sources[k][0])).join('')||ext(D.rosters[S[c].m==='上櫃'?'O':'L'],'名冊'))+' '+ext(S[c].profile||S[c].url,'公司資料')))
  let flow=steps?steps.map((s,i)=>{let [name,groups]=s.split(':'),gs=groups.split(','),items=[...new Set(gs.flatMap(v=>member(v,true)))];return details('<b class="step">'+(i+1)+'</b>'+name+'　'+dim(items.length+' 檔'),row(gs.map(gl).join(' '))+items.map(product).join(''))}).join(''):
  keys(buckets).map((name,i)=>details('<b class="step">'+(i+1)+'</b>'+esc(name)+'　'+dim(buckets[name].length+' 檔'),buckets[name].map(product).join(''))).join('')
  return panel(bar(h('產業供應鏈'),row(opt('chain',gopts(),'供應鏈')+go('#g/'+g,'研究 '+esc(m.name),'btn')))+row(m.supply.split('→').map(n=>dot(n)).join(' → '))+note('選擇環節查看所有主要及次要關聯股。產業位置表示產品用途，未經查證的公司間採購關係不予推論。點「資料」可反查每檔股票的同業、其他業務及來源。')+'<div class="chain">'+flow+'</div>')+
@@ -246,14 +246,14 @@ function usPage(){
  const k=pref.us,us=D.us,x=us[k],latest=usRank()[0],report=D.report.us
  const direct=c=>S[c].refs.some(i=>D.evidence[i][2]===({NVDA:'NVIDIA',AMD:'AMD',AAPL:'Apple'})[k])
  let events=[...Object.values(report.events||{}),...Object.values(report.movers||{})].filter(v=>v&&(v.symbol||v.code)===k&&v.date===x.day)
- const headlines=Object.values(D.usNews||{}).filter(v=>v.symbol===k)
+ const headlines=D.usNews?.[k]||[]
  const dir=x.day!==latest?'尚無同日資料':x.pct>0?'檢查台股同業廣度是否擴張，並確認接單動能。':x.pct<0?'檢查台股是否同步轉弱，區分個別事件與產業壓力。':'留意下一次財報與資本支出指引。'
  return panel(bar(h('美台股連動'),row(opt('us',Object.fromEntries(keys(us).map(c=>[c,c+' '+us[c].n])),'美股')+csv('us')))+
  note('美國正式收盤 · 樣本 '+keys(us).filter(c=>us[c].day===latest).length+'/'+keys(us).length+' 檔同日。股價同向不等於供應或因果關係。')+
  '<h3>'+esc(k+' '+x.n)+'　'+fmt(x.price)+' USD　'+ink(x.pct)+'　'+dim(x.day||'暫無資料')+'</h3><p>'+esc(x.logic)+'。'+dir+'</p>'+
  note('個股漲跌原因　'+esc(events.map(v=>v.reason||v.cause).filter(Boolean).join(' · ')||'尚無可核實的單一原因。'))+
  row(ext('https://finance.yahoo.com/quote/'+k+'/','行情與新聞')+ext('https://www.nasdaq.com/market-activity/stocks/'+k.toLowerCase()+'/earnings','財報日程'))+
- headlines.map(v=>note(esc(v.date)+' '+ext(v.url,v.title))).join('')+
+ details('近 30 日申報與公司新聞 · '+headlines.length,headlines.map(([d,title,link,src])=>note(esc(d+' · '+src)+' '+ext(link,title))).join('')||note('尚無已核實的申報或新聞。'),headlines.length>0&&headlines.length<=5)+note('申報及新聞依美國公布日列示，盤後公布的事件可能晚於報價時間。')+
  x.ids.map(g=>{let a=member(g,true),rel=a.filter(direct),corr=x.corr?.[g]
  return details(gl(g)+'　'+dot(k==='TSM'&&g===1?'同一發行人':rel.length?'含已核實供應關係':['PLTR','CEG','TSLA','RKLB','META','GOOGL','MSFT','AMZN'].includes(k)?'市場題材':'同業／產業連動')+'　'+dim(corr?'次日相關 '+fmt(corr[1])+' · '+corr[0]+' 組':'配對未滿 30 組或未核實'),(rel.length?row('直接關聯 '+rel.map(sl).join('　')):'')+row(a.map(sl).join('　')),false)}).join('')+
  note('相關係數以最近最多 60 組美國收盤報酬配對其後第一個台灣交易日。台灣連假取最後一個美股交易日，只作歷史描述。')+
@@ -306,6 +306,7 @@ function statusView(){
  let s=D.status,missing=codes.filter(c=>!S[c].price),pending=codes.filter(c=>!S[c].g)
  return panel(h('資料完整度與來源')+metrics([['普通股',codes.length],['有效收盤',s.quoted],['已分類',s.stocks-s.pending],['待分類',s.pending],['官方價值鏈有記錄',s.roles],['產品／業務線索',s.business],['已套用題材',s.tagUsed+' / '+s.tags],['當日法人明細',s.flow]])+
  note('收盤行情，不提供即時逐筆報價。台北時間 '+esc(s.asOf)+'。名冊保留尚未成交、停牌及待核股票，無報價不推定為停牌。')+
+ (s.markets?row(keys(s.markets).map(k=>dot(k+' '+s.markets[k])).join(' '))+list('美股追蹤 · '+esc(s.usDay),s.usSameDay+' / '+keys(D.us).length+' 同日收盤')+list('近月美股申報與公司新聞',s.usEvents+' 筆 · 含 SEC 申報 '+s.usFilings+' 筆')+list('近月台股重大訊息',s.news+' 筆')+details('各欄位有效家數',keys(s.technical).map(k=>list(({h52:'52 週高低',net5:'5 日法人',net20:'20 日法人',vr:'量比',gm:'毛利率',yoy:'營收年增'})[k]||k.toUpperCase(),integer(s.technical[k])+' / '+integer(codes.length))).join('')):'')+
  keys(s.dates).map(k=>list(ext(s.urls[k],({L:'證交所收盤',O:'櫃買收盤',F:'上市法人',G:'上櫃法人',M:'上市資券',N:'上櫃資券'})[k]),(s.dates[k]||'暫無資料')+' '+(s.coverage[k]?s.coverage[k]+' 日':''))).join('')+
  keys(s.feeds).map(k=>list(ext(s.feeds[k][3],(k[0]==='L'?'上市':'上櫃')+({income:'綜合損益',balance:'資產負債',sales:'營收',news:'重大訊息',stop:'停復牌',pe:'估值',earn:'EPS'})[k.slice(1)]),s.feeds[k][0]+' · '+s.feeds[k][2]+' 筆')).join('')+
  details('待分類 '+pending.length+' 檔',row(pending.map(sl).join(' ')))+details('無有效收盤 '+missing.length+' 檔',row(missing.map(c=>sl(c)+(S[c].halt?'（停牌）':'')).join(' ')))+

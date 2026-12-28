@@ -2,16 +2,18 @@ from catalog import catalog,refresh
 from feeds import statements,finance,usa,actions
 from model import compute,links,tidy
 from collect import *
+from events import events
 
 def run(fetch):
     if fetch:
-        with ThreadPoolExecutor(3) as pool:
+        with ThreadPoolExecutor(4) as pool:
             inputs=pool.submit(usa)
+            docs=pool.submit(events,True)
             jobs=[pool.submit(finance,m) for m in 'LO']
             refresh()
             for j in jobs:j.result()
-            us=inputs.result()
-    else:us=usa(False)
+            us=inputs.result();us['usNews']=docs.result()
+    else:us=usa(False);us['usNews']=events(False)
     calendar_days={d:x for m in load(ARC/'sessions.json').values() for d,x in m.items()}
     order=sorted(calendar_days)
     def available(day,keys):return all(archive(k,day).exists() for k in keys)
@@ -65,6 +67,14 @@ def run(fetch):
     weights=sum(s.get('net') is not None for s in stocks.values())
     status=dict(day=day,asOf=STAMP,flowDay=flow_day,attempt=attempts.get('at'),latest=order[-1],dates=dates,feeds=feeds,stocks=len(stocks),groups=len(book['groups'])-1,tags=len(book['tags']),pending=sum(not s['g'] for s in stocks.values()),flow=weights,
                 tagUsed=len(set(t for s in stocks.values() for t in s['t'])),quoted=sum(bool(s['price']) for s in stocks.values()),roles=sum(bool(s['roles']) for s in stocks.values()),business=sum(bool(s.get('activity') or s['p']) for s in stocks.values()),observed=sorted(frozen),coverage={k:sum(archive(k,d).exists() for d in days) for k in 'LOFGP'},fallback=[d for d in days if archive('P',d).exists() and not archive('O',d).exists()],gaps=[d for d in days if not available(d,'LO')],errors=(errors[-15:]+attempts.get('errors',[])[:10]),urls=addresses(day))
+    status['usDay']=max((x.get('day','') for x in us['us'].values()),default='')
+    status['usSameDay']=sum(x.get('day')==status['usDay'] for x in us['us'].values())
+    status['usEvents']=sum(len(v) for v in us['usNews'].values())
+    status['usFilings']=sum(sum(r[3]=='SEC EDGAR' for r in v) for v in us['usNews'].values())
+    status['news']=len(news)
+    status['markets']={m:sum(s['m']==m for s in stocks.values()) for m in ['上市','上櫃','創新板']}
+    status['technical']={k:sum(s.get(k) is not None for s in stocks.values()) for k in ['ma5','ma20','ma60','ma120','ma240','h52','vr','net5','net20','yoy','eps','pe','gm','roe']}
+    status['rotation']=sum(bool(g) and r.get('mom') is not None for g,r in stats['ranks'].items())
     if status['quoted']<max(1800,prior.get('quoted',0)*.96):raise ValueError('quotes not usable')
     if not any(x.get('score') is not None for x in stats['ranks'].values()):raise ValueError('no rankings')
     print({k:v for k,v in status.items() if k not in ('feeds','urls','gaps','errors','observed')})

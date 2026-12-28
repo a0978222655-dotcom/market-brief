@@ -12,15 +12,18 @@ THEMES='NVIDIA供應鏈|AMD供應鏈|Apple供應鏈|Tesla供應鏈|SpaceX供應�
 TAG={'5300':35,'5400':43,'5500':28,'5600':40,'4100':45,'A300':36,'A100':37,'AB20':38,'AD10':39,'5200':42,'R300':41}
 # Explicit research focus, separate from legal industry and customer evidence.
 FOCUS={
-29:'5604 1435 2348 6881 8426 8466 9940 8444',
+43:'1437 6901 7777',
+44:'6957 8342',
+45:'2496 5481 8437',
+29:'2724 6655 5604 1435 2348 6881 8426 8466 9940 8444',
 42:'8411 8421 8481 8488 9905 9907 9939 8354',
-36:'1342 5450 8404 8916 9938 9944',
+36:'4430 1342 5450 8404 8916 9938 9944',
 27:'1443 2904',
-30:'1516 6914 7855 7874 9925',
-28:'1584 2221 6585 9927',
-37:'6464',
-38:'5276',
-19:'4556 2395 6414 6166 6579 3022 8050 8234 3088 1590 2464 6125',
+30:'4154 6199 1516 6914 7855 7874 9925',
+28:'8935 1584 2221 6585 9927',
+37:'8442 6464',
+38:'9942 5276',
+19:'6904 4556 2395 6414 6166 6579 3022 8050 8234 3088 1590 2464 6125',
 1:'2330 2303 5347 6770 3105 8086 3707 2342',
 3:'3443 3661 3035 3529 6533 6643 8227 7749',
 4:'3131 3583 3413 6187 6640 6937 6196 6139 2404 5536 6691 3402 6613 6667 6725 7703 7769 7734 3680 1560 3587 3289 6830 5443 6953 6788 6532 6208 8028',
@@ -41,13 +44,13 @@ FOCUS={
 
 20:'2327 2492 3026 2375 2472 2478 2428 3357 6449 6173',
 21:'2409 3481 3008 3406 8069 3714 6854 6176 6116',
-22:'2258 2237 4590 6988 4739 4721 5227',
+22:'8937 2258 2237 4590 6988 4739 4721 5227',
 23:'2634 2630 2645 8033 4572 4541 8222 3004 6753 2208 5222 6829',
 24:'3576 6443 6244 6477 4934 3691 6873 7740 4582',
 26:'6958 5871 9941 6592',
 32:'3533 3023 3665 3605 3526 6197 3217 6279 6205 6715',
 40:'2412 3045 4904 6561 7901'}
-EXTRA={'2330':[6,13],'2308':[8,22,24],'2301':[8],'2317':[22],'2382':[34],'3231':[34],'2356':[34],'2357':[34],'2376':[34],'2345':[7],'3711':[13],'4958':[10],'3037':[9],'8046':[9],'6285':[15],'2313':[15],'1802':[11],'2049':[19],'2454':[3],'6239':[12],'6770':[12],'3718':[23],'8033':[25],'8299':[2],'1560':[5],'3653':[6]}
+EXTRA={'6901':[25],'7777':[26],'6199':[34],'8442':[36],'8937':[38],'9902':[29],'2330':[6,13],'2308':[8,22,24],'2301':[8],'2317':[22],'2382':[34],'3231':[34],'2356':[34],'2357':[34],'2376':[34],'2345':[7],'3711':[13],'4958':[10],'3037':[9],'8046':[9],'6285':[15],'2313':[15],'1802':[11],'2049':[19],'2454':[3],'6239':[12],'6770':[12],'3718':[23],'8033':[25],'8299':[2],'1560':[5],'3653':[6]}
 DESCRIPTORS={}
 for g,ids in FOCUS.items():
     for c in ids.split():DESCRIPTORS.setdefault(c,g)
@@ -174,6 +177,7 @@ def catalog():
         for c,v in snap['rows'].items():
             for s in v:subs[c].append([k,s])
     evidence=json.loads((BASE/'evidence.json').read_text())
+    refs_by_code=load(BASE/'profile_sources.json')
     business=json.loads((BASE/'activity.json').read_text())
     stocks={}
     for c,(name,market,ind,full,shares,url,d,listed) in sorted(rows.items()):
@@ -201,5 +205,5 @@ def catalog():
         refs=[]
         for i,(codes,keys,*_) in enumerate(evidence):
             if c in codes.split():refs.append(i);tags.update(keys)
-        stocks[c]=dict(n=name,m=market,activity=business.get(c),o=industry,full=full,shares=shares,url=url,rosterDay=d,listed=listed,g=main,x=extra,roles=matches,t=sorted(tags),p=product,refs=refs,basis='產品研究' if c in DESCRIPTORS else '價值鏈' if main!=base else '官方產業' if base else '待分類')
+        stocks[c]=dict(n=name,m=market,activity=business.get(c),profile=refs_by_code.get(c),o=industry,full=full,shares=shares,url=url,rosterDay=d,listed=listed,g=main,x=extra,roles=matches,t=sorted(tags),p=product,refs=refs,basis='產品研究' if c in DESCRIPTORS else '價值鏈' if main!=base else '官方產業' if base else '待分類')
     return dict(checked='2026-12-28',stocks=stocks,groups=master,sources=sources,rosters=ROSTER,tags=THEMES,evidence=evidence)

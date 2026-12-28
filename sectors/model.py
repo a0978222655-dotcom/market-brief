@@ -200,7 +200,7 @@ def compute(book,days,index,history,flow,margin,rights,oldmaps=None):
         market.append(denom)
         for g,x in rowset.items():
             h=hist[g]
-            x['share']=ratio(x['amt'],denom)
+            x['share']=100*x['amt']/denom if denom and x['amt'] is not None else None
             x['pp']=delta(x['share'],h[-1]['share']) if h else None
             volumes=tail([v['vol'] for v in h[-20:]],20)
             x['vr']=20*x['vol']/volumes if volumes and x['vol'] is not None else None
@@ -223,7 +223,7 @@ def compute(book,days,index,history,flow,margin,rights,oldmaps=None):
             x['streak']=streak([delta(b.get('score'),a.get('score')) for a,b in zip(h,h[1:])]) if x['ds'] is not None else None
         periods(x,[r.get('vol') for r in h],[r.get('amt') for r in h],[[r.get('f'),r.get('i'),r.get('net')] for r in h],sizes)
         ranks[g]=x
-    assert abs(sum((x['share'] or 0) for x in ranks.values())-100)<.001
+    if not math.isclose(math.fsum(x['share'] for x in ranks.values() if x['share'] is not None),100,abs_tol=1e-8):raise ValueError('invalid market denominator')
     return dict(days=days,index=index,bench=bench,market=market,history=hist,ranks=ranks)
 def links(stats,us):
     days=stats['days'];raw=load(ARC/'us.json',{})

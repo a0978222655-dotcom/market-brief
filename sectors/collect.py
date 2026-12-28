@@ -51,7 +51,7 @@ def get(url,raw=False):
         for retry in range(2):
             if time.monotonic()>DEADLINE:raise TimeoutError("維持前次快照，等待下輪更新")
             time.sleep(.85 if not retry else 3)
-            r=subprocess.run(['curl','-sSL','--max-time','52','--connect-timeout','7','--compressed','-A','MarketBriefResearch/2.0','-w','%{http_code}',url],capture_output=True)
+            r=subprocess.run(['curl','-sSL','--max-time','52','--connect-timeout','7','--compressed','-A','MarketBriefResearch/2.0 (+https://github.com/a0978222655-dotcom/market-brief)','-w','%{http_code}',url],capture_output=True)
             body,status=r.stdout[:-3],r.stdout[-3:]
             if r.returncode==0 and status==b'200':
                 try:return body.decode('utf-8-sig') if raw else json.loads(body.decode('utf-8-sig'))

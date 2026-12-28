@@ -702,10 +702,34 @@ async function fm(dataset,id,start,signal,force=false,cacheOnly=false){
     return hit.data;
   }
 }
+async function sectorBundle(){
+ if(!sectorFetch)sectorFetch=(async()=>{
+   const uri=new URL('./data/sectors/radar.json',location.href).href;
+   try{
+    const res=await fetch(uri,{cache:'no-cache',signal:AbortSignal.timeout?.(14000)});
+    if(!res.ok)throw Error();
+    const data=await res.json();
+    if(!data.stocks||!data.status?.quoted||!data.groups)throw Error();
+    return data;
+   }catch(e){
+    const backup=await (await caches.open('mb-radar-valid-v1')).match(uri);
+    if(!backup)throw e;
+    return backup.json();
+   }
+ })();
+ return sectorFetch;
+}
 async function directory(){
   if(busyCatalog||Date.now()-catalogAt<(fullCatalog?3600000:45000))return;
   busyCatalog=true;$('directory').textContent='股名清單載入中…';
   let via='FinMind';
+  const cachedDirectory=sectorBundle().then(data=>{
+    for(const [id,co] of Object.entries(data.stocks)){
+      if(codeOK(id)&&!markets.get(id)?.date)markets.set(id,{id,name:co.n,market:co.m,industry:co.o});
+    }
+    if(document.activeElement===query)preview();
+    return data.status.day;
+  }).catch(()=>{sectorFetch=null;return null});
   try{
     const tracker=new AbortController(),meter={hits:0,calls:0,backup:new Map()};
     usage.set(tracker.signal,meter);
@@ -721,6 +745,8 @@ async function directory(){
     }
     fullCatalog=true;
   }catch{
+    const dt=await cachedDirectory;
+    if(dt&&markets.size>=1800){via='本網站公司名冊 · '+dt;fullCatalog=true;return}
     via='交易所備援';
     const load=async(url,market)=>{
       const rows=await get(url,6500);
@@ -1340,8 +1366,7 @@ async function showSector(id){
  const box=$('radar-context');
  box.replaceChildren();box.hidden=true;
  try{
-  sectorFetch??=fetch('./data/sectors/radar.json',{cache:'no-cache'}).then(r=>r.json());
-  const data=await sectorFetch,s=data.stocks[id];
+  const data=await sectorBundle(),s=data.stocks[id];
   if(!s||selected?.id!==id)return;
   const it=data.groups[s.g],line=el('div',null,'row-radar'),ref=el('div',null,'row-radar');
   const a=(label,target)=>{const link=el('a',label);link.href='./sectors/#'+target;return link};
@@ -1463,8 +1488,7 @@ function page(){
   if(stock){quick();directory();startList();
     if(incoming&&codeOK(incoming)){
       const id=incoming;incoming=null;
-      sectorFetch??=fetch('./data/sectors/radar.json',{cache:'no-cache'}).then(r=>r.json());
-      sectorFetch.then(data=>{const s=data.stocks[id];if(s&&!selected&&!query.value)selectStock({id,name:s.n,market:s.m,industry:s.o})}).catch(()=>{sectorFetch=null;if(!selected&&!query.value)selectStock({id,name:''})});
+      sectorBundle().then(data=>{const s=data.stocks[id];if(s&&!selected&&!query.value)selectStock({id,name:s.n,market:s.m,industry:s.o})}).catch(()=>{sectorFetch=null;if(!selected&&!query.value)selectStock({id,name:''})});
     }
   }
 }
