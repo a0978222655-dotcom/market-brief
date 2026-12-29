@@ -1,6 +1,6 @@
 {
   "date": "2026-12-30",
-  "generated_at": "2026-12-30T06:08:04+08:00",
+  "generated_at": "2026-12-30T07:05:24.182+08:00",
   "sections": {
     "market": {
       "status": "ok",
@@ -925,12 +925,29 @@
       ],
       "notes": [
         "ANT 依既有追蹤代碼對應 Anthropic，與 Arista Networks（ANET）分開。SKHY 採美國掛牌標的。",
-        "清單當日無上漲個股。"
+        "清單當日無上漲個股。",
+        "追蹤清單全部下跌，無正報酬最大漲幅股；AMZN跌幅最小（-0.02%），未確認獨立個股催化因素。ANT、SKHY掛牌身分尚待獨立核實；保留採集值，不視為本輪已驗證。"
       ],
       "sources": [
         {
           "title": "Yahoo Finance",
           "url": "https://finance.yahoo.com/"
+        },
+        {
+          "title": "Investing.com 12/29 美光",
+          "url": "https://ca.investing.com/news/stock-market-news/why-is-micron-technology-stock-sliding-today-93CH-5030924"
+        },
+        {
+          "title": "Benzinga 12/29",
+          "url": "https://www.benzinga.com/markets/tech/26/12/64472817/micron-stock-slides-again-tuesday-whats-going-on"
+        },
+        {
+          "title": "MU 收盤交叉核對",
+          "url": "https://qz.com/quote/mu"
+        },
+        {
+          "title": "AMZN 收盤",
+          "url": "https://finance.yahoo.com/quote/AMZN/history/"
         }
       ],
       "movers": {
@@ -940,19 +957,79 @@
           "date": "2026-12-29",
           "close": "712.35",
           "pct": "-4.54%",
-          "reason": "個股當日消息待查核。",
+          "reason": "12/29 報導指出，先進AI晶片對中出口限制收緊，加上美國國防部移除長鑫存儲（CXMT）的1260H名單列名，引發DRAM競爭與議價能力疑慮；科技股整體走弱亦構成背景。",
           "related": "2408 南亞科、2344 華邦電、8299 群聯、3260 威剛（記憶體產業）"
         }
       },
-      "updated_at": "2026-12-30T06:06:25+08:00"
+      "updated_at": "2026-12-30T07:05:24.182+08:00"
     },
     "themes": {
-      "status": "missing",
-      "summary": "新聞、財報及事件待晨間查核。",
-      "tables": [],
-      "notes": [],
-      "sources": [],
-      "updated_at": "2026-12-30T06:06:25+08:00"
+      "status": "partial",
+      "summary": "12/29 美股科技股承壓；關注AI投資回報、出口政策及利率。",
+      "tables": [
+        {
+          "title": "消息與事件",
+          "columns": [
+            "日期",
+            "事件",
+            "市場影響"
+          ],
+          "rows": [
+            [
+              "12/29",
+              "AI投資疑慮、殖利率上升",
+              "Reuters報導科技股走弱，10年期美債殖利率升至5.105%；關注台股AI供應鏈估值。"
+            ],
+            [
+              "12/29",
+              "Google揭露Gemini模型程式碼遭竊",
+              "Alphabet下跌約1.6%；資安及AI研發風險受關注。"
+            ],
+            [
+              "12/29",
+              "美光與長鑫競爭",
+              "出口限制與CXMT移出名單引發記憶體競爭疑慮；觀察南亞科、華邦電、群聯、威剛。"
+            ],
+            [
+              "台灣12/31 03:00",
+              "FOMC 12/8–9會議紀要",
+              "尚未公布，觀察利率政策訊號。"
+            ],
+            [
+              "2027/01/08 21:30 台灣",
+              "美國12月非農就業",
+              "BLS預定公布。"
+            ],
+            [
+              "2027/01/13 21:30 台灣",
+              "美國12月CPI",
+              "BLS預定公布。"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "公司財報及人物最新消息未全面核實；產業連動為觀察方向，非確定因果。"
+      ],
+      "sources": [
+        {
+          "title": "Reuters 12/29 美股收盤",
+          "url": "https://www.reuters.com/business/us-stock-futures-slip-ai-trade-cuba-jitters-persist-yields-jump-2026-12-29/"
+        },
+        {
+          "title": "Investing.com 12/29 美光",
+          "url": "https://ca.investing.com/news/stock-market-news/why-is-micron-technology-stock-sliding-today-93CH-5030924"
+        },
+        {
+          "title": "Fed 官方行事曆",
+          "url": "https://www.federalreserve.gov/newsevents/calendar.htm"
+        },
+        {
+          "title": "BLS 2027年1月行事曆",
+          "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm"
+        }
+      ],
+      "updated_at": "2026-12-30T07:05:24.182+08:00"
     },
     "watch": {
       "status": "ok",
