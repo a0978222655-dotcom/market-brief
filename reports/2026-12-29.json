@@ -1,9 +1,9 @@
 {
   "date": "2026-12-29",
-  "generated_at": "2026-12-29T07:05:00+08:00",
+  "generated_at": "2026-12-29T11:58:50+08:00",
   "sections": {
     "market": {
-      "status": "partial",
+      "status": "ok",
       "summary": "台股 2026-12-28 · 美股 2026-12-28 常規交易收盤。",
       "tables": [
         {
@@ -121,10 +121,10 @@
             ],
             [
               "NASDAQ 成交量（股）",
-              "7,151,792,000.00",
+              "7,277,242,000.00",
               "6,351,610,000.00",
-              "+800,182,000.00",
-              "+12.60%"
+              "+925,632,000.00",
+              "+14.57%"
             ],
             [
               "S&P 500 成交量（股）",
@@ -135,17 +135,16 @@
             ],
             [
               "TSM ADR 成交量（股）",
-              "8,273,226.00",
+              "8,292,200.00",
               "4,008,900.00",
-              "+4,264,326.00",
-              "+106.37%"
+              "+4,283,300.00",
+              "+106.84%"
             ]
           ]
         }
       ],
       "notes": [
-        "台指期取近月夜盤最後成交價，成交量與前一夜盤比較。美股成交量依資料源可取得欄位列示，指數本身不一定提供成交量。",
-        "夜盤收盤及漲跌已交叉核對；觀測站顯示30,194口（不含鉅額且取樣可能不同），保留原採集報表30,195口，差1口尚待核對。"
+        "台指期取近月夜盤最後成交價，成交量與前一夜盤比較。美股成交量依資料源可取得欄位列示，指數本身不一定提供成交量。"
       ],
       "sources": [
         {
@@ -177,7 +176,7 @@
           "url": "https://www.reuters.com/business/us-stock-futures-fall-cuba-strikes-looming-chip-curbs-sap-risk-appetite-2026-12-28/"
         }
       ],
-      "updated_at": "2026-12-29T07:05:00+08:00"
+      "updated_at": "2026-12-29T11:57:41+08:00"
     },
     "ranking": {
       "status": "ok",
@@ -507,7 +506,7 @@
           "url": "https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/3itrade/day.html"
         }
       ],
-      "updated_at": "2026-12-29T06:00:59+08:00"
+      "updated_at": "2026-12-29T11:57:41+08:00"
     },
     "institution": {
       "status": "ok",
@@ -560,7 +559,7 @@
           "url": "https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/summary/day.html"
         }
       ],
-      "updated_at": "2026-12-29T06:00:59+08:00"
+      "updated_at": "2026-12-29T11:57:41+08:00"
     },
     "margin": {
       "status": "ok",
@@ -607,7 +606,7 @@
           "url": "https://www.tpex.org.tw/openapi/"
         }
       ],
-      "updated_at": "2026-12-29T06:00:59+08:00"
+      "updated_at": "2026-12-29T11:57:41+08:00"
     },
     "breadth": {
       "status": "ok",
@@ -716,7 +715,7 @@
           "url": "https://www.tpex.org.tw/openapi/"
         }
       ],
-      "updated_at": "2026-12-29T06:00:59+08:00"
+      "updated_at": "2026-12-29T11:57:41+08:00"
     },
     "etf": {
       "status": "ok",
