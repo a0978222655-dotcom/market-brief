@@ -208,7 +208,7 @@ function restoreClose(){
  }catch{}
 }
 async function quickFetch(url){
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),14000)
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),22000)
  try{
   const res=await fetch(url,{cache:'no-store',credentials:'omit',signal:controller.signal})
   if(!res.ok)throw Error('HTTP '+res.status)
@@ -269,10 +269,10 @@ function closeDesk(){
  const p=closePreview?.day===now.day?closePreview:null
  return '<section class="panel desk-area">'+bar(h('盤後速查'),go('#overview','回市場總覽','btn'))+
   bar('<h3>證交所當日查詢</h3>','<button type="button" class="primary" data-act="checkListed" data-arg="" '+(!enabled||closeBusy?'disabled':'')+'>'+(closeBusy?'查詢中…':p?'重新查詢':'查今日上市行情')+'</button>')+
-  note('台灣時間平日 13:35 起可查，依證交所公布為準。只在點擊時下載當日上市整批資料，與完整兩市統計分開。上櫃請查看櫃買中心。')+
+  note('台灣時間平日 13:35 起可查，依證交所公布為準。點擊後查詢當日上市及創新板速報。上櫃速報請看櫃買中心，下方可查本站最近完整的兩市收盤。')+
   (closeMessage?'<p class="desk-warning" role="status">'+esc(closeMessage)+'</p>':'')+
   (p?flashPanel(p):'')+'<div class="desk-rule"></div>'+row(ext(u.price,'證交所行情')+ext(u.flow,'上市法人')+ext(u.otc,'上櫃行情')+ext(u.otcFlow,'上櫃法人'))+'</section>'+
-  panel(bar(h('兩市完整資料'),bt('checkSite','檢查網站更新'))+deskDates()+
+  panel(bar(h('兩市完整資料'),bt('checkSite','檢查網站更新'))+deskDates()+settledLookup()+
    row(go('#flow','資金輪動摘要','btn')+go('#picks','領漲與補漲','btn')))+
   panel(bar(h('自動更新時段'),go('#status','資料狀態 ›'))+deskTimes()+note('「檢查網站更新」會讀取已發布的新版本。兩市股價與法人資料分批確認，請留意各自的交易日。'))
 }
@@ -300,4 +300,24 @@ function watchCloseClock(){
  }
  setInterval(check,30000)
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})
+}
+
+let settledQuery=''
+function settledResults(){
+ const query=norm(settledQuery)
+ if(!query)return ''
+ const items=codes.filter(c=>norm(c+S[c].n+S[c].m+group(S[c].g)).includes(query))
+  .sort((a,b)=>desc(S[a].amt,S[b].amt))
+ const cols=[['股票',c=>c,sl],easy('市場','m',esc),easy('收盤','price'),['漲跌',c=>S[c].r[0],c=>ink(S[c].r[0])],
+  easy('成交張','vol',v=>valid(v)?integer(v/1000):'—'),easy('成交億','amt',yi)]
+ if(D.status.flowDay===D.status.day){
+  for(const [k,label] of [['f','外資'],['i','投信'],['dnet','自營'],['net','合計']])cols.push(easy(label+'張',k,x=>ink(x,lots(x))))
+ }
+ return bar(note(D.status.day+' · '+items.length+' 檔'+(items.length>15?'，顯示前 15 檔，CSV 可匯出全部。':'')),items.length?csv('settled'):'')+
+  table('settled',items,cols,15)
+}
+function settledLookup(){
+ return '<div class="desk-settled"><label for="settledQuery">查兩市收盤 · '+D.status.day+'</label>'+
+  '<input id="settledQuery" type="search" autocomplete="off" placeholder="代號、股名、市場或族群" value="'+esc(settledQuery)+'">'+
+  '<div id="settledResults">'+settledResults()+'</div></div>'
 }

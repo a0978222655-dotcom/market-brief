@@ -18,7 +18,7 @@ class Silent(SimpleHTTPRequestHandler):
 
 def check(p,w):
     errors=[]
-    p.set_default_timeout(12000)
+    p.set_default_timeout(30000)
     p.on('pageerror',lambda err: errors.append(str(err)))
     p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
     p.goto(base)
@@ -37,16 +37,32 @@ def check(p,w):
     theme('dark')
     p.wait_for_selector('#app [data-act=more]')
     # Wait for the body to finish writing before testing an interrupted connection.
-    p.wait_for_function("""async () => {
-        const c=await caches.open('mb-radar-valid-v1')
-        const res=await c.match(new URL('../data/sectors/radar.json',location.href).href)
-        return res && (await res.json()).status?.quoted>=1800
+    p.evaluate("""() => {
+        window.snapshotReady=false
+        const verify=async()=>{
+            const c=await caches.open('mb-radar-valid-v1')
+            const res=await c.match(new URL('../data/sectors/radar.json',location.href).href)
+            if(res && (await res.json()).status?.quoted>=1800)window.snapshotReady=true
+            else setTimeout(verify,100)
+        }
+        verify()
     }""")
+    p.wait_for_function('() => window.snapshotReady===true')
+    # Exercise independent fallback if the browser evicts Cache Storage.
+    if w==390:assert p.evaluate("caches.delete('mb-radar-valid-v1')")
     p.route('**/data/sectors/radar.json',lambda r:r.fulfill(status=200,json={}))
     p.reload()
     p.wait_for_selector('#app [data-act=more], #app .panel h2')
-    assert '最後有效快照' in p.inner_text('#stamp')
+    assert '最後有效快照' in p.inner_text('#stamp'),(w,p.inner_text('#stamp'),p.inner_text('#app')[:100],errors)
     p.unroute('**/data/sectors/radar.json')
+    p.click('[href="#meeting"]')
+    p.wait_for_selector('#meetingNotes')
+    assert p.locator('.meeting-part').count()==6
+    assert data['status']['day'] in p.inner_text('#meetingNotes')
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(w,'meeting')
+    p.click('[data-arg=meetingNotes]')
+    p.wait_for_selector('#toast:not([hidden])')
+    p.click('[href="#overview"].btn')
     p.click('[data-act=more]')
     p.select_option('[data-field=weight]','weighted')
     p.click('[data-act=copy]')
@@ -60,6 +76,78 @@ def check(p,w):
     for m in range(7):p.select_option('[data-field=mode]',str(m))
     p.locator('.tile[href="#heat/1"]').click()
     p.wait_for_selector('.tile[href*="symbol=2330"]')
+    go('flow')
+    p.wait_for_selector('#shiftNotes')
+    p.click('a.inst-entry')
+    p.wait_for_selector('[data-field=instKey]')
+    end=data['days'].index(data['status']['flowDay']) if data['status'].get('flowDay') else -1
+    for kind,side,days in [('f',1,3),('i',1,5),('both',1,2),('net',-1,3)]:
+        p.select_option('[data-field=instKey]',kind)
+        p.select_option('[data-field=instSide]',str(side))
+        p.select_option('[data-field=instMin]',str(days))
+        wanted=set()
+        if end>=days-1:
+            for k in groups:
+                samples=data['history'][k][end-days+1:end+1]
+                if all(x.get(t) is not None and x[t]*side>0 for x in samples for t in (['f','i'] if kind=='both' else [kind])):wanted.add(k)
+        shown=p.locator('.insights table').first.locator('tbody a.group').evaluate_all("a=>a.map(e=>e.hash.slice(3))")
+        assert set(shown)==wanted,(kind,side,set(shown)^wanted)
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(w,'institutions')
+    p.select_option('[data-field=instGroup]','13')
+    assert all(x=='#g/13' for x in p.locator('.insights table').last.locator('tbody a.group').evaluate_all("a=>a.map(e=>e.hash)")) if end==len(data['days'])-1 else True
+    go('flow')
+    p.wait_for_selector('#shiftNotes')
+    for period in (1,5,20):
+        p.click('[data-act=deskWindow][data-arg="'+str(period)+'"]')
+        assert data['days'][-1-period] in p.inner_text('#shiftNotes')
+        assert p.locator('.desk-side').count()==2
+        assert p.locator('.desk-shift').count()<=6
+    p.click('[href="#picks"]')
+    p.wait_for_selector('#screenNotes')
+    for mode in ('leaders','catching'):
+        p.click('[data-act=pickMode][data-arg='+mode+']')
+        expected=set()
+        for k,x in data['stocks'].items():
+            g=str(x['g'])
+            if g not in groups or x.get('halt') or x.get('last')!=data['status']['day']:continue
+            r=data['ranks'][g]
+            if r['sample'][1]<max(3,r['n']*.6) or r['r'][1] is None or r['r'][0] is None:continue
+            if data['bench'][1] is None or r['r'][1]<=max(0,data['bench'][1]):continue
+            if x.get('vol',0)<=0 or x.get('price',0)<=x.get('ma5',float('inf')) or x.get('amt',0)<1e7 or x.get('vr',0)<1:continue
+            if None in x['r'][:2]:continue
+            delta=round(x['r'][1]-r['r'][1],5)
+            if (delta>0 and x['r'][1]>0) if mode=='leaders' else (delta<=-3 and x['r'][0]>0):expected.add(k)
+        got=set(p.locator('tbody tr td:first-child a').evaluate_all("a=>a.map(el=>new URL(el.href).searchParams.get('symbol'))"))
+        assert expected==got,(mode,expected^got)
+        if got:
+            with p.expect_download() as f:p.click('[data-act=csv][data-arg=screen]')
+            content=f.value.path().read_text(encoding='utf-8-sig')
+            assert data['status']['day'] in content and len(content.splitlines())==len(got)+1
+    p.locator('.desk-area details').first.locator('summary').click()
+    p.select_option('[data-field=pickGap]','5')
+    p.select_option('[data-field=pickVolume]','0')
+    p.select_option('[data-field=pickAmount]','5000')
+    p.select_option('[data-field=pickPeriod]','3')
+    p.select_option('[data-field=pickScope]','all')
+    p.select_option('[data-field=pickGroup]','13')
+    p.wait_for_url('**/#picks/13')
+    assert '光通訊' in p.inner_text('#screenNotes')
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(w,'picks')
+    p.click('[data-act=resetPicks]')
+    p.click('#after-close')
+    p.wait_for_selector('.desk-times')
+    assert '15:48' in p.inner_text('.desk-times')
+    assert data['status']['day'] in p.inner_text('.desk-dates')
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(w,'close')
+    for code in ['2330','3363']:
+        p.fill('#settledQuery',code)
+        assert data['stocks'][code]['n'] in p.inner_text('#settledResults')
+        assert data['status']['day'] in p.inner_text('#settledResults')
+        with p.expect_download() as f:p.click('[data-arg=settled]')
+        assert code in f.value.path().read_text(encoding='utf-8-sig')
+    p.fill('#settledQuery','')
+    p.click('[data-act=checkSite]')
+    p.wait_for_selector('#toast:not([hidden])')
     go('flow')
     p.wait_for_selector('svg')
     go('rotation')
@@ -132,6 +220,12 @@ def check(p,w):
     go('watch')
     for name in ['2330','晶圓代工']:
         p.fill('#addWatch',name);p.click('[data-act=addWatch]')
+    p.wait_for_selector('.alerts-panel')
+    for kind in ['flow','volume','rotation','ma','all']:
+        p.select_option('[data-field=watchKind]',kind)
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(w,'watch',kind)
+        assert p.locator('.signal-row').count()<=2
+    p.select_option('[data-field=watchVolume]','1.5')
     p.locator('textarea').first.fill('研究備註驗證')
     p.click('[data-act=move][data-arg="1|-1"]')
     p.reload()

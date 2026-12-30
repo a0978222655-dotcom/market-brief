@@ -11,7 +11,8 @@ const colors=['#2155d8','#068b93','#775ec3','#ba8231','#688ac8','#47826b','#bd61
 const keys=o=>Object.keys(o),path=()=>location.hash.slice(1).split('/'),norm=s=>String(s||'').trim().toLowerCase().replaceAll('臺','台')
 const loadPref=()=>{try{return JSON.parse(localStorage.getItem('mb.radar.2'))||{}}catch{return {}}}
 let D,S,G,R,H,T,ids,codes,timer,play,currentDay=-1,tableRows={},context='',sortBy={},pageSize=80
-const pref=Object.assign({weight:'r',sort:0,more:false,period:0,mode:0,area:'amt',flow:'1',sel:[],hold:[],chain:7,compare:[],periodChart:60,freq:1,filter:'any',market:'any',category:'any',tag:'any',industry:'any',query:'',search:'',lists:[{name:'研究清單',items:[]}],list:0,alarm:0,threshold:[2,0.5,70,80,3,3,0,2,2,10,1,1],trail:5,us:'NVDA'},loadPref())
+const pickDefault={pickPeriod:'1',pickGap:'3',pickVolume:'1',pickAmount:'1000',pickScope:'strong',pickMode:'leaders'}
+const pref=Object.assign({...pickDefault,instKey:'f',instSide:'1',instMin:'3',instGroup:'all',watchKind:'all',watchVolume:'2',deskWindow:'1',weight:'r',sort:0,more:false,period:0,mode:0,area:'amt',flow:'1',sel:[],hold:[],chain:7,compare:[],periodChart:60,freq:1,filter:'any',market:'any',category:'any',tag:'any',industry:'any',query:'',search:'',lists:[{name:'研究清單',items:[]}],list:0,alarm:0,threshold:[2,0.5,70,80,3,3,0,2,2,10,1,1],trail:5,us:'NVDA'},loadPref())
 const save=()=>{try{localStorage.setItem('mb.radar.2',JSON.stringify(pref))}catch{toast('瀏覽器未允許儲存，請匯出備份')}}
 function toast(s){$('toast').hidden=false;$('toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3100)}
 const activeList=()=>pref.lists[pref.list],group=g=>G[g]?.name||'待查核',gl=g=>go('#g/'+g,esc(group(g)),'group'),sl=c=>go('../?symbol='+c+'#stock',c+' '+esc(S[c]?.n)) ,info=c=>go('#s/'+c,'資料','tag'),member=(g,all=false)=>codes.filter(c=>S[c].g==g||all&&S[c].x.includes(+g))
@@ -83,7 +84,7 @@ function observations(){
  details('政策與市場事件',note(esc(ss.summary||'待查核'))+(ss.tables||[]).flatMap(t=>t.rows).map(r=>note(esc(r.join(' · ')))).join('')+sources(ss))+note('資料取自證交所、櫃買中心及 '+D.report.day+' Market Brief 晨報。評分反映當下強弱，不代表上漲機率。')+'</div>')
 }
 const sources=x=>row((x.sources||[]).map(a=>ext(a.url,a.title)).join(' '))
-function overview(){return cards()+grid(leader()+observations(),'split')+alarms()}
+function overview(){return researchLinks()+cards()+overviewDesk()+grid(leader()+observations(),'split')+alarms()}
 function mapLayout(rows,x=0,y=0,w=100,h=100,aspect=1.8){
  if(!rows.length)return []
  if(rows.length===1)return [[rows[0],x,y,w,h]]
@@ -120,7 +121,7 @@ function bars(a,get,format=lots){
 }
 function flow(){
  let a=topK('share',10),start=0,segments=a.map((g,i)=>{let s=start;start+=R[g].share;return colors[i]+' '+s+'% '+start+'%'}).concat('#dce4f1 '+start+'% 100%'),g=pref.flow,k=pref.person||'f',cMode=pref.unit==='Amt',f=k+(cMode?'Amt':''),trend=T.slice(-20)
- return panel(bar(h('市場成交分布'),go('#overview','回到排行','btn'))+metrics([['普通股成交額',yi(D.market.at(-1))+' 億'],['前十集中度',fmt(start)+'%'],['集中度變化',ink(minus(start,concentration(-2)),pp(minus(start,concentration(-2))))],['待分類占比',fmt(R[0]?.share)+'%']])+note('成交占比代表交易活躍度。買賣雙方共同形成成交額，不能從占比增加推論資金淨流入。'))+
+ return instEntry()+deskSummary()+panel(bar(h('市場成交分布'),go('#overview','回到排行','btn'))+metrics([['普通股成交額',yi(D.market.at(-1))+' 億'],['前十集中度',fmt(start)+'%'],['集中度變化',ink(minus(start,concentration(-2)),pp(minus(start,concentration(-2))))],['待分類占比',fmt(R[0]?.share)+'%']])+note('成交占比代表交易活躍度。買賣雙方共同形成成交額，不能從占比增加推論資金淨流入。'))+
  grid(panel(h('前十大成交占比')+grid('<div class="donut" style="background:conic-gradient('+segments.join(',')+')"><b>'+fmt(start,1)+'%<small>前十大</small></b></div><div>'+a.map((v,i)=>list('<i class="dot" style="background:'+colors[i]+'"></i>'+gl(v),fmt(R[v].share)+'%')).join('')+'</div>'))+
  panel(bar(h('近 20 日成交占比'),row(opt('flow',gopts(),'族群')+full()))+chart([[group(g),H[g].slice(-20).map(r=>r.share)]],trend)+h('前十大集中度')+chart([['占全市場 %',trend.map((_,i)=>concentration(i-trend.length))]],trend,190)))+
  grid(...[false].map(()=>panel(h('占比增加 · 百分點')+bars(topK('pp',10).filter(g=>R[g].pp>0),g=>R[g].pp,pp))+panel(h('占比減少 · 百分點')+bars(topK('pp',10,true).filter(g=>R[g].pp<0),g=>R[g].pp,pp))))+
@@ -277,6 +278,7 @@ function rotation(){
  '<input aria-label="回放日期" type="range" id="playday" min="0" max="'+Math.max(0,rotationDates.length-1)+'" value="'+Math.max(0,frame)+'" aria-valuetext="'+T[day]+'">'+bt('play',play?'暫停':'▶ 播放')+bt('today','最新')+'</div>'
  return '<section class="panel rotation">'+bar(h('族群輪動'),'<div class="rot-toggle">'+modes+'</div>')+controls+
   (chart?rotationChart(day):rotationBoard(day,rows))+
+  row(go('#flow','最新資金輪動摘要 ›')+go('#picks','領漲與補漲觀察 ›'))+
   details('計算方式與資料範圍',note('自訂相對強弱輪動模型。橫軸為族群等權日報酬連乘 20 日的報酬率減去加權指數同期報酬率。縱軸為當日相對強弱減去 5 個交易日前的數值。兩軸以零為分界，單位為百分點。回放只列有有效座標的交易日。')+historyNote())+'</section>'+rotationList(day,rows)
 }
 function topKAt(d,n){return order(ids,g=>H[g][d].amt).slice(0,n)}
@@ -319,7 +321,7 @@ function groupView(g){
  '<div id="research">'+metrics(stats)+note('漲跌有效 '+x.cnt+'/'+x.n+' 檔，法人涵蓋 '+x.fn+'/'+x.n+' 檔。每股僅按主要族群計一次。'+D.status.day+' 收盤。')+
  '<p>'+esc(m.product)+'。'+esc(m.supply)+'</p>'+(+g?'<p><b>動能與展望　</b>'+esc(m.driver)+'。追蹤成交占比 '+pp(x.pp)+' 與上漲廣度 '+fmt(x.width,1)+'% 能否同步持續。</p><p><b>台灣優勢　</b>'+esc(m.edge)+'　<b>國際同業　</b>'+esc(m.peers)+'</p><p><b>主要風險　</b>'+esc(m.risk)+'</p>':'')+
  row(tags.map(t=>go('#tag/'+t,esc(D.tags[t]),'tag')).join(' '))+note(ext(D.sources[m.key]?.[1],'櫃買中心產業價值鏈')+'　業務題材僅表示成分股涉及的環節。')+'</div>')+
- grid((+g?scoreBox(g):panel(h('待分類')+note('保留官方名冊，等待補足公司業務證據。')))+panel(h('量化指標股')+indicators.map(([t,why,f,format])=>{let c=order(a,c=>f(S[c]))[0];return list('<b>'+t+'</b><br>'+dim(why),c?sl(c)+'　'+format(f(S[c])):'—')}).join('')))+
+ groupDesk(g)+grid((+g?scoreBox(g):panel(h('待分類')+note('保留官方名冊，等待補足公司業務證據。')))+panel(h('量化指標股')+indicators.map(([t,why,f,format])=>{let c=order(a,c=>f(S[c]))[0];return list('<b>'+t+'</b><br>'+dim(why),c?sl(c)+'　'+format(f(S[c])):'—')}).join('')))+
  indexChart(g)+panel(details('近 30 天重大訊息與事件',newsFor(all),true)+details('海外同業與產業動態',keys(D.us).filter(k=>D.us[k].ids.includes(+g)).map(k=>go('#us/'+k,k+' · '+esc(D.us[k].logic))+((D.usNews?.[k]||[]).slice(0,2).map(([d,title,url,src])=>note(esc(d+' · '+src)+' '+ext(url,title))).join('')||note('本月暫無公告'))).join('')||note('未建立相關美股樣本。')))+
  panel(bar(h('完整成分股 · '+a.length),row(go('#stocks','同業比較','btn')+csv('group')))+stockTable(a,'group'))+
  (all.length>a.length?panel(bar(h('跨族群關聯 · '+(all.length-a.length)),csv('extra'))+note('次要業務或供應鏈交集，不重複計入上方統計。')+stockTable(all.filter(c=>S[c].g!=g),'extra')):'')
@@ -404,7 +406,7 @@ function watch(){
  return panel(bar(h('自選觀察'),row(opt('list',pref.lists.map(a=>a.name),'自選清單')+bt('addList','＋ 新清單')+bt('rename','改名')))+
  row('<input id="addWatch" placeholder="代號、名稱或族群" list="watchOptions"><datalist id="watchOptions">'+ids.map(g=>'<option value="'+esc(group(g))+'">').join('')+codes.map(c=>'<option value="'+c+' '+esc(S[c].n)+'">').join('')+'</datalist>'+bt('addWatch','加入','','primary')+bt('backup','匯出備份')+bt('import','匯入')+'<input type="file" hidden id="backupFile" accept=".json">')+
  note('清單與研究備註僅存在此瀏覽器。條件依網站最近一次收盤資料判斷，不發送通知。'))+
- (l.items.length?grid(l.items.map((o,i)=>{
+ watchSignals(l)+(l.items.length?grid(l.items.map((o,i)=>{
  const c=o.key.slice(1),isG=o.key[0]==='g',s=isG?R[c]:S[c]
  if(!s)return panel(esc(o.key)+' 已移出現行名冊 '+bt('remove','移除',i))
  let options=isG?['不設條件','漲幅 ≥','跌幅 ≥','強弱分 ≥','量比 ≥']:['不設條件','漲幅 ≥','跌幅 ≥','股價 ≥','股價 ≤','量比 ≥']
@@ -426,7 +428,7 @@ function favorite(key,add=false){
 }
 function statusView(){
  let s=D.status,missing=codes.filter(c=>!S[c].price),pending=codes.filter(c=>!S[c].g)
- return panel(h('資料完整度與來源')+metrics([['普通股',codes.length],['有效收盤',s.quoted],['已分類',s.stocks-s.pending],['待分類',s.pending],['官方價值鏈有記錄',s.roles],['產品／業務線索',s.business],['已套用題材',s.tagUsed+' / '+s.tags],['當日法人明細',s.flow]])+
+ return panel(bar(h('盤後更新進度'),go('#close','盤後速查','btn'))+deskDates()+details('查看台灣時間排程',deskTimes()))+panel(h('資料完整度與來源')+metrics([['普通股',codes.length],['有效收盤',s.quoted],['已分類',s.stocks-s.pending],['待分類',s.pending],['官方價值鏈有記錄',s.roles],['產品／業務線索',s.business],['已套用題材',s.tagUsed+' / '+s.tags],['當日法人明細',s.flow]])+
  note('收盤行情，不提供即時逐筆報價。台北時間 '+esc(s.asOf)+'。名冊保留尚未成交、停牌及待核股票，無報價不推定為停牌。')+
  (s.markets?row(keys(s.markets).map(k=>dot(k+' '+s.markets[k])).join(' '))+list('美股追蹤 · '+esc(s.usDay),s.usSameDay+' / '+keys(D.us).length+' 同日收盤')+list('近月美股申報與公司新聞',s.usEvents+' 筆 · 含 SEC 申報 '+s.usFilings+' 筆')+list('近月台股重大訊息',s.news+' 筆')+details('各欄位有效家數',keys(s.technical).map(k=>list(({h52:'52 週高低',net5:'5 日法人',net20:'20 日法人',vr:'量比',gm:'毛利率',yoy:'營收年增'})[k]||k.toUpperCase(),integer(s.technical[k])+' / '+integer(codes.length))).join('')):'')+
  keys(s.dates).map(k=>list(ext(s.urls[k],({L:'證交所收盤',O:'櫃買收盤',F:'上市法人',G:'上櫃法人',M:'上市資券',N:'上櫃資券'})[k]),(s.dates[k]||'暫無資料')+' '+(s.coverage[k]?s.coverage[k]+' 日':''))).join('')+
@@ -436,8 +438,9 @@ function statusView(){
 }
 function render(keep=false){
  let [page,arg]=path()
- const main=({g:'overview',s:'stocks',tag:'flow'})[page]||page||'overview'
- if(!keep){window.scrollTo(0,0);currentDay=-1;pageSize=80}
+ const main=({g:'overview',s:'stocks',tag:'flow',picks:'flow',institutions:'flow',meeting:'overview',close:'overview'})[page]||page||'overview'
+ if(!keep){window.scrollTo(0,0);currentDay=-1;pageSize=80;delete sortBy.screen}
+ $('after-close').toggleAttribute('data-current',page==='close')
  if(page==='chain'&&+arg&&G[arg])pref.chain=arg
  if(page==='us'&&Object.hasOwn(D.us,arg))pref.us=arg
  if(page==='tag'&&/^\d+$/.test(arg)&&Object.hasOwn(D.tags,arg))pref.theme=arg
@@ -448,6 +451,10 @@ function render(keep=false){
  else if(page==='s'&&Object.hasOwn(S,arg))html=stockView(arg)
  else if(page==='tag'&&/^\d+$/.test(arg)&&Object.hasOwn(D.tags,arg))html=panel(bar(h(esc(D.tags[arg])),bt('back','← 返回'))+themeSummary(+arg))
  else if(page==='heat')html=heat(Object.hasOwn(R,arg)?arg:undefined)
+ else if(page==='meeting')html=meetingView()
+ else if(page==='institutions')html=institutionView()
+ else if(page==='close')html=closeDesk()
+ else if(page==='picks')html=deskPicks(ids.includes(arg)?arg:'all')
  else if(page==='flow')html=flow()
  else if(page==='rotation')html=rotation()
  else if(page==='chain')html=supply()
@@ -489,7 +496,7 @@ function exportFile(id){
   if(/^[=+\-@]/.test(s)&&!/^[-+][\d,.]+(%| pp)?$/.test(s))s="'"+s
   return '"'+s.replaceAll('"','""')+'"'
  }
- const day=id==='rrg'?T[activeDay()]:D.status.day
+ const day=id==='rrg'?T[activeDay()]:id==='flash'?closePreview.day:['stockRuns','sectorRuns'].includes(id)?D.status.flowDay:D.status.day
  if(id==='rrg')cols=cols.filter(c=>c[0]!=='軌跡')
  let rows=[[...cols.map(c=>c[0]),'交易日'],...a.map((x,i)=>[...cols.map(([,f,v])=>v?v(x,i):esc(f?.(x))),id==='us'?D.us[x].day||'待補':day])]
  download('MarketBrief-'+id+'-'+day+'.csv','\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8')
@@ -498,7 +505,7 @@ async function copy(id){
  const clone=$(id).cloneNode(true);clone.querySelectorAll('details').forEach(d=>d.open=true)
  clone.querySelectorAll('a').forEach(a=>{if(a.target==='_blank')a.append(' '+a.href)})
  clone.style='position:absolute;left:-3000px;width:1000px';document.body.append(clone)
- let msg='Market Brief　'+(id==='research'?group(path()[1]):'今日族群觀察')+' · '+D.status.day+'\n'+clone.innerText+'\n'+location.href
+ let msg='Market Brief　'+(id==='meetingNotes'?'晨會一頁摘要':id==='research'?group(path()[1]):id==='shiftNotes'?'資金輪動摘要':id==='screenNotes'?'領漲與補漲觀察':'今日族群觀察')+' · '+D.status.day+'\n'+clone.innerText+'\n'+location.href
  clone.remove()
  try{await navigator.clipboard.writeText(msg);toast('已複製研究筆記')}catch{let t=document.createElement('textarea');t.value=msg;document.body.append(t);t.select();let ok=document.execCommand('copy');t.remove();if(!ok)download('MarketBrief.txt',msg,'text/plain');toast(ok?'已複製研究筆記':'已將筆記存成文字檔')}
 }
@@ -531,6 +538,7 @@ app.addEventListener('click',e=>{
  let b=e.target.closest('button[data-act]');if(!b)return
  let {act,arg}=b.dataset,[k,val]=arg.split('|'),scroll=window.scrollY
  if(act==='full'){b.closest('.panel').classList.toggle('full');b.textContent=b.closest('.full')?'退出全螢幕':'全螢幕';return}
+ if(act==='printMeeting')return window.print()
  if(act==='copy')return copy(arg)
  if(act==='csv')return exportFile(arg)
  if(act==='back'){if(context)history.back();else location.hash='overview';return}
@@ -538,6 +546,12 @@ app.addEventListener('click',e=>{
   let sort=sortBy[k]
   sortBy[k]=[+val,sort?.[0]===+val?-sort[1]:-1]
  }
+ if(act==='deskWindow')pref.deskWindow=arg
+ if(act==='pickMode'){pref.pickMode=arg;delete sortBy.screen}
+ if(act==='resetPicks'){const mode=pref.pickMode;Object.assign(pref,pickDefault);pref.pickMode=mode;delete sortBy.screen}
+ if(act==='checkListed')return checkListed()
+ if(act==='checkSite')return checkSite(b)
+ if(act==='moreFlash')closeLimit+=50
  if(act==='more')pref.more=!pref.more
  if(act==='favorite')favorite(arg)
  if(act==='pick')pref[k]=+val
@@ -589,6 +603,13 @@ app.addEventListener('change',e=>{
  if(t.id==='playday'){stopPlay();currentDay=rotationDates[+t.value]??-1}
  else if(field==='focusTrail'){stopPlay();rotationFocus=t.value}
  else if(field){
+  if(field==='pickGroup'){
+   delete sortBy.screen
+   location.hash=t.value==='all'?'picks':'picks/'+t.value
+   return
+  }
+  if(field.startsWith('inst')){delete sortBy.sectorRuns;delete sortBy.stockRuns}
+  if(field.startsWith('pick'))delete sortBy.screen
   if(field==='rScope'){stopPlay();rotationFocus='';rotationFilter='all';rotationExpanded=false;pref.showAllTrails=false}
   if(field==='chain'&&path()[1])history.replaceState(null,'','#chain')
   if(field==='us'&&path()[1])history.replaceState(null,'','#us')
@@ -607,6 +628,12 @@ app.addEventListener('change',e=>{
 })
 app.addEventListener('input',e=>{
  let t=e.target,{item,prop,field}=t.dataset
+ if(t.id==='settledQuery'){
+  settledQuery=t.value;delete sortBy.settled;$('settledResults').innerHTML=settledResults();return
+ }
+ if(t.id==='closeQuery'&&closePreview){
+  closeSearch=t.value;closeLimit=12;$('closeTable').innerHTML=flashRows(closePreview);return
+ }
  if(item!=null){activeList().items[item][prop]=t.value;save()}
  if(field==='query'||field==='search'){
   let p=t.selectionStart;pref[field]=t.value;pageSize=80;save()
@@ -630,7 +657,50 @@ window.addEventListener('resize',()=>{
  narrowLayout=innerWidth<640
  if(D&&['rotation','heat'].includes(path()[0]))render(true)
 })
-window.addEventListener('hashchange',()=>{stopPlay();context=true;$('jump').value='';if(D)render()})
+window.addEventListener('hashchange',()=>{stopPlay();context=true;$('jump').value='';if(D)render(path()[0]==='picks'&&!!$('screenNotes'))})
+// A failed or incomplete response must never replace a usable market close.
+function healthyBundle(x){
+ const s=x?.status
+ return !!(s?.day&&s.asOf&&s.quoted>=1800&&x.days?.length>20&&x.days.at(-1)===s.day&&
+  x.stocks&&keys(x.stocks).length===s.stocks&&s.stocks>=s.quoted&&x.history&&x.groups&&x.ranks&&
+  keys(x.ranks).length>=30&&keys(x.ranks).every(g=>x.history[g]?.length===x.days.length&&x.ranks[g]?.r)&&
+  x.bench&&x.market&&x.index&&x.us&&x.report&&x.tags)
+}
+function reserveBundle(next){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('mb-sector-reserve',1)
+  req.onupgradeneeded=()=>req.result.createObjectStore('verified')
+  req.onerror=req.onblocked=()=>reject(Error('無法開啟備份'))
+  req.onsuccess=()=>{
+   const db=req.result,tx=db.transaction('verified',next?'readwrite':'readonly'),store=tx.objectStore('verified')
+   const old=store.get('snapshot')
+   old.onsuccess=()=>{
+    const meta=old.result
+    if(next&&(!meta||next.day>=meta.day&&next.asOf>=meta.asOf))store.put(next,'snapshot')
+   }
+   tx.oncomplete=()=>resolve(old.result)
+   tx.onabort=()=>reject(tx.error)
+   db.close()
+  }
+ })
+}
+async function cacheResponse(key,data,body){
+ const {day,asOf}=data.status
+ if(!('caches' in window))return
+ const c=await caches.open('mb-radar-valid-v1')
+ const prior=await c.match(key),s=await prior?.json().then(x=>x?.status).catch(()=>null)
+ if(!s||s.day<=day&&s.asOf<=asOf)await c.put(key,new Response(body,{headers:{'Content-Type':'application/json'}}))
+}
+async function recoverBundle(key){
+ const saved=await reserveBundle().catch(()=>null)
+ if(saved?.body)try{const x=JSON.parse(saved.body);if(healthyBundle(x))return x}catch{}
+ try{
+  const response=await (await caches.open('mb-radar-valid-v1')).match(key)
+  const data=await response?.json()
+  if(healthyBundle(data))return data
+ }catch{}
+ return null
+}
 async function init(){
  try{
  let data,cached=false
@@ -638,18 +708,26 @@ async function init(){
  try{
   const res=await fetch(key,{cache:'no-cache',signal:AbortSignal.timeout?.(20000)})
   if(!res.ok)throw Error('HTTP '+res.status)
-  const copy=res.clone()
-  data=await res.json()
-  if(!(data.status?.quoted>=1800&&data.history&&data.stocks&&data.days?.at(-1)===data.status.day))throw Error('資料版本不完整')
-  if('caches' in window)caches.open('mb-radar-valid-v1').then(async c=>{
-   const old=await c.match(key)
-   if(!old||(await old.json()).status.asOf<=data.status.asOf)await c.put(key,copy)
-  }).catch(()=>{})
+  const body=await res.text()
+  data=JSON.parse(body)
+  if(!healthyBundle(data))throw Error('資料版本不完整')
+  if(D&&(data.status.day<D.status.day||data.status.asOf<D.status.asOf))return
+  // Commit the local copy before displaying it so an immediate reload can recover.
+  // A browser refusing storage must not prevent a valid response being rendered.
+  const {day,asOf}=data.status
+  const write=reserveBundle({day,asOf,body}).catch(()=>null)
+  const old=await Promise.race([write,new Promise(resolve=>setTimeout(resolve,1400))])
+  if(old&&(old.day>day||old.asOf>asOf)){
+   const better=JSON.parse(old.body)
+   if(healthyBundle(better)){data=better;cached=true}
+  }else cacheResponse(key,data,body).catch(()=>{})
  }catch(e){
-  const old=await (await caches.open('mb-radar-valid-v1')).match(key)
-  if(!old)throw e
-  data=await old.json();cached=true
+  data=await recoverBundle(key)
+  if(!data)throw e
+  cached=true
  }
+ if(D&&(data.status.day<D.status.day||data.status.asOf<D.status.asOf))return
+ if(!D){restoreClose();watchCloseClock()}
  D=data;S=D.stocks;R=D.ranks;H=D.history;G=D.groups;T=D.days;ids=keys(R).filter(g=>+g);codes=keys(S)
  if(!Object.hasOwn(D.us,pref.us))pref.us='NVDA'
  pref.hold=pref.hold.filter(i=>ids.includes(i));pref.sel=pref.sel.filter(i=>ids.includes(i))
@@ -658,10 +736,10 @@ async function init(){
  pref.rScope??=pref.sel.length?'custom':'five'
  pref.rView??='board';pref.trail??=5
  if(!location.hash&&Object.hasOwn(tabs,pref.last))history.replaceState(null,'','#'+pref.last)
- $('stamp').innerHTML='<i class="pill"></i><strong>'+D.status.day+' 收盤</strong>　'+ids.length+' 族群 · '+integer(codes.length)+' 檔　'+go('#status','資料狀態 ↗')+((cached||!navigator.onLine)?note('連線異常，使用本機最後有效快照 '+D.status.day):'')+(D.status.latest>D.status.day?note('兩市資料未齊，保留上一份完整收盤。'):'')+(D.status.flowDay&&D.status.flowDay<D.status.day?note('本日兩市法人資料尚未齊備。上次完整資料 '+D.status.flowDay+'，可至資金流向查看。'):'')
+ $('stamp').innerHTML='<i class="pill"></i><strong>'+D.status.day+' 收盤</strong>　'+ids.length+' 族群 · '+integer(codes.length)+' 檔　'+go('#status','資料狀態 ↗')+((cached||!navigator.onLine)?note('本次未取得更新，使用本機最後有效快照 '+D.status.day):'')+(D.status.latest>D.status.day?note('兩市資料未齊，保留上一份完整收盤。'):'')+(D.status.flowDay&&D.status.flowDay<D.status.day?note('本日兩市法人資料尚未齊備。上次完整資料 '+D.status.flowDay+'，可至資金流向查看。'):'')
  $('foot').innerHTML=go('#status','資料完整度與異常清單')+'　更新 '+esc(D.status.asOf.replace('T',' ').slice(0,16))+'（台北） · 網站採收盤快照，非即時行情。'+note('來源為 '+ext(D.rosters.L,'臺灣證券交易所')+'、'+ext(D.rosters.O,'櫃買中心')+'、'+ext('https://ic.tpex.org.tw/','產業價值鏈')+'、公開資訊觀測站與原晨報。'+ext('https://data.gov.tw/license','政府資料開放授權條款 1.0'))+
  note('¹ 昨收 × 普通股數，上市缺當日股數時採最新名冊估算，價格基準變更且股數不明者排除。相對強弱基準為加權指數。漲跌停以 10% 與交易升降單位推算。— 代表待查核、樣本不足或無適用資料。')
  render()
- }catch(e){console.error(e);app.innerHTML=panel(h('無法載入有效的族群快照')+note('請稍後重新整理。既有晨報可繼續閱讀。')+go('../#brief','開啟晨報','btn'))}
+ }catch(e){console.error(e);if(D&&app.querySelector('.panel')){toast('未能更新，保留原畫面');return}app.innerHTML=panel(h('無法載入有效的族群快照')+note('請稍後重新整理。既有晨報可繼續閱讀。')+go('../#brief','開啟晨報','btn'))}
 }
 init()

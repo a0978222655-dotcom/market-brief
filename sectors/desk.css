@@ -94,3 +94,8 @@
  .desk-links small,.desk-links a:last-child small{font-size:12px}
  .desk-times .list{flex-wrap:wrap;gap:2px}
 }
+.desk-settled{margin:14px 0 18px}
+.desk-settled label{font-size:15px;font-weight:660;margin-right:14px}
+.desk-settled input{font-size:16px;width:23em;padding:9px 12px}
+.desk-settled .scroll{max-height:58vh}
+@media(max-width:650px){.desk-settled input{display:block;width:100%;margin:8px 0 0}}
