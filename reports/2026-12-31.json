@@ -1,9 +1,9 @@
 {
   "date": "2026-12-31",
-  "generated_at": "2026-12-31T06:09:11+08:00",
+  "generated_at": "2026-12-31T07:04:00+08:00",
   "sections": {
     "market": {
-      "status": "ok",
+      "status": "partial",
       "summary": "台股 2026-12-30 · 美股 2026-12-30 常規交易收盤。",
       "tables": [
         {
@@ -144,7 +144,8 @@
         }
       ],
       "notes": [
-        "台指期取近月夜盤最後成交價，成交量與前一夜盤比較。美股成交量依資料源可取得欄位列示，指數本身不一定提供成交量。"
+        "台指期取近月夜盤最後成交價，成交量與前一夜盤比較。美股成交量依資料源可取得欄位列示，指數本身不一定提供成交量。",
+        "夜盤收盤及漲跌已交叉核實；觀測站取樣成交量28,435口與採集報表28,447口不同，保留報表值，待獨立確認完整成交量。"
       ],
       "sources": [
         {
@@ -162,9 +163,21 @@
         {
           "title": "FRED",
           "url": "https://fred.stlouisfed.org/series/NASDAQSOX"
+        },
+        {
+          "title": "期交所觀測站",
+          "url": "https://www.taifex.com.tw/eventTaifexTradingCenter/enl/index.do"
+        },
+        {
+          "title": "經濟日報12/30夜盤",
+          "url": "https://money.udn.com/money/story/11112/9972141"
+        },
+        {
+          "title": "AP指數收盤",
+          "url": "https://apnews.com/article/452fc0f1432ad4cb4c2f33d1ca5b34a4"
         }
       ],
-      "updated_at": "2026-12-31T06:08:41+08:00"
+      "updated_at": "2026-12-31T07:04:00+08:00"
     },
     "ranking": {
       "status": "ok",
@@ -706,7 +719,7 @@
       "updated_at": "2026-12-31T06:08:41+08:00"
     },
     "etf": {
-      "status": "ok",
+      "status": "partial",
       "summary": "2026-12-30 與 2026-12-29 兩日股票持股差額，非實際成交明細。",
       "tables": [
         {
@@ -761,7 +774,8 @@
         }
       ],
       "notes": [
-        "持股變化以股票股數計算，不使用申贖籃子或期貨名目本金。"
+        "持股變化以股票股數計算，不使用申贖籃子或期貨名目本金。",
+        "本輪未取得第二份同兩日完整持股快照，保留原採集結果，差額待獨立複核。"
       ],
       "sources": [
         {
@@ -769,7 +783,7 @@
           "url": "https://www.ezmoney.com.tw/ETF/Transaction/PCF"
         }
       ],
-      "updated_at": "2026-12-31T06:08:41+08:00"
+      "updated_at": "2026-12-31T07:04:00+08:00"
     },
     "us": {
       "status": "partial",
@@ -894,12 +908,25 @@
         }
       ],
       "notes": [
-        "ANT 依既有追蹤代碼對應 Anthropic，與 Arista Networks（ANET）分開。SKHY 採美國掛牌標的。"
+        "ANT 依既有追蹤代碼對應 Anthropic，與 Arista Networks（ANET）分開。SKHY 採美國掛牌標的。",
+        "最大漲跌僅限指定13檔；本輪獨立交叉核實ANT及NVDA，其餘保留採集值。"
       ],
       "sources": [
         {
           "title": "Yahoo Finance",
           "url": "https://finance.yahoo.com/"
+        },
+        {
+          "title": "Reuters 12/30 美股收盤",
+          "url": "https://www.reuters.com/legal/government/wall-st-futures-subdued-ai-jitters-persist-fed-minutes-tap-2026-12-30/"
+        },
+        {
+          "title": "AP 12/30 美股",
+          "url": "https://apnews.com/article/0251181728131a5f5d53b2f2fbecf9ad"
+        },
+        {
+          "title": "ANT/NVDA 收盤交叉比對",
+          "url": "https://commonsensedesk.com/news/anthropic-ant-vs-nvidia-daily-stock-tracker/"
         }
       ],
       "movers": {
@@ -909,7 +936,7 @@
           "date": "2026-12-30",
           "close": "153.37",
           "pct": "+2.02%",
-          "reason": "個股當日消息待查核。",
+          "reason": "路透報導 SpaceX 工程師被指使用 Anthropic 模型訓練 Grok；消息公布後 ANT 逆勢上漲約2%，但不能證明單一因果。",
           "related": "2382 廣達、6669 緯穎、3231 緯創（AI伺服器產業）"
         },
         "loser": {
@@ -918,19 +945,79 @@
           "date": "2026-12-30",
           "close": "136.67",
           "pct": "-2.46%",
-          "reason": "個股當日消息待查核。",
+          "reason": "AI基建舉債與投資回報疑慮、晶片出口監管及升息預期壓抑科技股；AP確認NVDA跌約2.5%，未確認單一公司公告為直接原因。",
           "related": "2330 台積電、2317 鴻海、2382 廣達、3231 緯創（AI晶片與伺服器）"
         }
       },
-      "updated_at": "2026-12-31T06:08:41+08:00"
+      "updated_at": "2026-12-31T07:04:00+08:00"
     },
     "themes": {
-      "status": "missing",
-      "summary": "新聞、財報及事件待晨間查核。",
-      "tables": [],
-      "notes": [],
-      "sources": [],
-      "updated_at": "2026-12-31T06:08:41+08:00"
+      "status": "partial",
+      "summary": "12/30 美股科技股承壓；AI投資回報與利率風險為市場焦點。",
+      "tables": [
+        {
+          "title": "消息與產業觀察",
+          "columns": [
+            "日期（美東）",
+            "事件",
+            "市場關聯"
+          ],
+          "rows": [
+            [
+              "2026-12-30",
+              "AI模型使用爭議與基建回報疑慮",
+              "AI伺服器、GPU、散熱及電源供應鏈情緒"
+            ],
+            [
+              "2026-12-30",
+              "Fed會議紀要引發升息疑慮",
+              "高估值科技股折現率風險"
+            ],
+            [
+              "2026-12-30",
+              "AI資安事件相關報導",
+              "資安需求受到關注"
+            ],
+            [
+              "2027-01-08",
+              "12月非農就業 08:30",
+              "利率預期"
+            ],
+            [
+              "2027-01-13",
+              "12月CPI 08:30",
+              "通膨與利率"
+            ],
+            [
+              "2027-01-26至27",
+              "FOMC",
+              "政策利率"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "未獨立核實新增公司財報日期；產業關聯非個股漲跌預測。"
+      ],
+      "sources": [
+        {
+          "title": "Reuters 12/30 美股收盤",
+          "url": "https://www.reuters.com/legal/government/wall-st-futures-subdued-ai-jitters-persist-fed-minutes-tap-2026-12-30/"
+        },
+        {
+          "title": "AP 12/30 美股",
+          "url": "https://apnews.com/article/0251181728131a5f5d53b2f2fbecf9ad"
+        },
+        {
+          "title": "BLS 2027年1月發布日程",
+          "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm"
+        },
+        {
+          "title": "Fed FOMC日程",
+          "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+        }
+      ],
+      "updated_at": "2026-12-31T07:04:00+08:00"
     },
     "watch": {
       "status": "ok",
