@@ -135,3 +135,117 @@ footer{padding:8px 0 55px;line-height:1.8}
 @media(max-width:390px){.card svg{display:none}nav a{font-size:12px}#tabs a{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media print{header,#tabs,.lookup,button,select,input{display:none}.scroll{max-height:none;overflow:visible}body{background:white}.panel{break-inside:avoid}}
+.tile{background:var(--heat-light);color:var(--heat-text)}
+@media screen{
+ [data-theme=dark] .tile{background:var(--heat-dark);color:#f3f7ff}
+ [data-theme=dark] .heatLegend i{background:linear-gradient(90deg,#097561,#354967,#ae2b48)}
+}
+.improve{--label:#2058bf;--zone:#edf4ff}
+.lead{--label:#b92340;--zone:#fff1f4}
+.lag{--label:#047454;--zone:#e7f7f0}
+.fade{--label:#96560e;--zone:#fff6e6}
+.none{--label:var(--dim);--zone:var(--surface2)}
+@media screen{
+ [data-theme=dark] .improve{--label:#99c1ff;--zone:#162e4c}
+ [data-theme=dark] .lead{--label:#ff9aa8;--zone:#392533}
+ [data-theme=dark] .lag{--label:#70debc;--zone:#133630}
+ [data-theme=dark] .fade{--label:#ffc378;--zone:#392f23}
+}
+.rotation,.rot-list{scroll-margin-top:12px;--gap:14px}
+.rotation>.bar:first-child{margin-bottom:10px}
+.rot-toggle,.rot-time,.rot-filters,.rot-key,.rot-line,.zone-head{display:flex;align-items:center}
+.rot-toggle{padding:3px;border-radius:11px;background:var(--surface2);gap:2px}
+.rot-toggle button,.rot-time button,.rot-filters button,.rot-key{font-size:14px;font-weight:600;line-height:1.4;padding:8px 13px}
+.rotation .rot-toggle button{color:var(--dim);background:none;border:0;border-radius:8px}
+.rotation .rot-toggle button[aria-pressed=true]{background:var(--surface3);color:var(--blue);box-shadow:0 1px 5px #10244118}
+.rot-time{padding:4px 0 14px;gap:9px;flex-wrap:wrap}
+.rot-time time{font-weight:650;font-size:15px;letter-spacing:.15px}
+.rot-time input{flex:1;max-width:none;height:24px;padding:0;cursor:pointer}
+.rot-time button[data-act=stepDay]{font-size:23px;padding:0;width:35px;height:35px}
+.rot-time button:disabled{opacity:.42;cursor:default}
+.rot-time button[data-act=play]{min-width:79px}
+.quadrants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.zone{padding:14px 17px 9px;border-radius:13px;background:var(--zone);border:1px solid color-mix(in srgb,var(--label) 16%,transparent)}
+.rotation .zone button.zone-head,.rotation .zone button.zone-head:hover{width:100%;background:none;color:var(--label);border:0;padding:0;gap:7px;text-align:left}
+.zone-head b{font-size:19px}
+.zone-head .dir{display:grid;place-items:center;flex:none;height:26px;text-align:center;width:26px;border-radius:8px;color:var(--label);background:color-mix(in srgb,var(--label) 11%,transparent)}
+.zone-n{font-size:14px;font-weight:650}
+.to-list{margin-left:auto;font-weight:500;font-size:13px}
+.zone-head:hover .to-list{text-decoration:underline}
+.rotation .zone p{margin:3px 0 10px;color:var(--hint);font-size:14px}
+.rot-line{min-height:42px;gap:9px;border-top:1px solid color-mix(in srgb,var(--label) 12%,transparent);color:var(--ink);font-variant-numeric:tabular-nums}
+.rot-line:hover{color:var(--blue);text-decoration:none}
+.rot-line:hover strong{text-decoration:underline}
+.rot-line strong{font-weight:650;overflow-wrap:anywhere}
+.rot-volume{margin-left:auto;color:var(--hint);font-size:14px;white-space:nowrap}
+.rot-line b{width:63px;text-align:right;white-space:nowrap;font-weight:650}
+.rot-line small{color:var(--label)}
+.rot-list{outline:none}
+.rot-more{display:flex;justify-content:center;margin-top:12px}
+.rot-filters{gap:7px;flex-wrap:wrap}
+.rot-filters b{font-weight:600;opacity:.85}
+.rot-key{gap:6px}
+.rot-key .dot{margin-right:0}
+.rot-list button[aria-pressed=true],.rotation .rot-key[aria-pressed=true]{background:var(--selected);color:var(--blue);border-color:var(--blue)}
+.rot-mark{background:var(--zone);color:var(--label);border-radius:6px;display:inline-block;font-size:13px;padding:2px 7px;font-weight:600}
+.move-arrow{color:var(--dim)}
+.rot-list td,.rot-list th{text-align:right}
+.rot-list :is(th,td):is(:first-child,:nth-child(2)){text-align:left}
+.rot-chart{max-height:64vh;margin:auto}
+.rotation details{margin-top:12px}
+.rotation>.row+.row,.rotation details+.row,.rotation summary+.row{margin-top:10px}
+.rotation [data-chooser] label{padding:4px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.rotation [data-chooser] label:has(:checked){background:var(--wash);color:var(--blue)}
+.rotation [data-chooser] .row{max-height:240px;overflow:auto}
+.rotation [data-chooser]+.row{max-height:145px;overflow:auto}
+.rotation .tooltip{margin-bottom:4px}
+.rotation .rot-chart text{font-variant-numeric:tabular-nums}
+@media(max-width:920px){
+ .rot-line small{display:none}
+ .zone{padding:12px 13px 7px}
+ .rotation,.rot-list{--gap:10px}
+}
+@media(max-width:750px){
+ .rot-volume{display:none}
+ .rot-line b{width:auto;margin-left:auto}
+ .rot-time{gap:6px}
+ .rot-time input{order:6;flex-basis:100%;height:22px;margin:0}
+ .rot-time [data-act=play]{margin-left:auto}
+}
+@media(max-width:640px){
+ .rotation,.rot-list{--gap:8px;padding:12px}
+ .rotation>.bar:first-child{margin-bottom:8px}
+ .rotation h2,.rot-list h2{font-size:18px}
+ .rot-toggle button,.rot-time button,.rot-filters button,.rot-key{font-size:13px;padding:8px 10px}
+ .rot-time{padding:0 0 8px}
+ .rot-time button[data-act=play]{min-width:65px}
+ .rot-time time{font-size:14px}
+ .rot-time button[data-act=stepDay]{width:32px;height:34px}
+ .zone{padding:8px 10px 4px;border-radius:10px}
+ .rotation .zone button.zone-head{gap:4px}
+ .zone-head b{font-size:17px}
+ .zone-head .dir{width:21px;height:23px;border-radius:6px}
+ .zone-n{font-size:13px;margin-left:auto}
+ .to-list{font-size:0;margin-left:0}
+ .to-list:after{content:'›';font-size:18px}
+ .rotation .zone p{font-size:12px;margin:3px 0 7px}
+ .rot-line{min-height:39px;gap:3px;font-size:14px;line-height:1.25;padding:4px 0}
+ .rot-line b{font-size:13px}
+ .rot-filters{gap:5px}
+ .rot-list .scroll{margin-inline:-12px}
+ .rot-list th,.rot-list td{padding:9px 7px}
+ .rot-mark{font-size:13px;padding:2px 4px}
+ .rot-list td:first-child,.rot-list th:first-child{padding-left:12px}
+ .rotation select{font-size:16px;padding:7px 5px}
+ .rotation .rot-chart{max-height:none}
+}
+@media(max-width:370px){
+ .rot-toggle button,.rot-time button{padding:8px 7px}
+ .rot-time{gap:4px}
+ .rot-time time{font-size:13px}
+ .rot-time button[data-act=stepDay]{width:28px}
+ .zone{padding-inline:7px}
+ .rot-line{font-size:13px}
+ .rotation .zone p{line-height:1.3;font-size:12px}
+ .rotation,.rot-list{padding:10px;--gap:6px}
+}
