@@ -1,6 +1,6 @@
 {
   "date": "2026-12-30",
-  "generated_at": "2026-12-30T07:05:24.182+08:00",
+  "generated_at": "2026-12-30T10:09:15+08:00",
   "sections": {
     "market": {
       "status": "ok",
@@ -494,7 +494,7 @@
           "url": "https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/3itrade/day.html"
         }
       ],
-      "updated_at": "2026-12-30T06:06:25+08:00"
+      "updated_at": "2026-12-30T10:09:06+08:00"
     },
     "institution": {
       "status": "ok",
@@ -547,7 +547,7 @@
           "url": "https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/summary/day.html"
         }
       ],
-      "updated_at": "2026-12-30T06:06:25+08:00"
+      "updated_at": "2026-12-30T10:09:06+08:00"
     },
     "margin": {
       "status": "ok",
@@ -594,7 +594,7 @@
           "url": "https://www.tpex.org.tw/openapi/"
         }
       ],
-      "updated_at": "2026-12-30T06:06:25+08:00"
+      "updated_at": "2026-12-30T10:09:06+08:00"
     },
     "breadth": {
       "status": "ok",
@@ -703,7 +703,7 @@
           "url": "https://www.tpex.org.tw/openapi/"
         }
       ],
-      "updated_at": "2026-12-30T06:06:25+08:00"
+      "updated_at": "2026-12-30T10:09:06+08:00"
     },
     "etf": {
       "status": "ok",
