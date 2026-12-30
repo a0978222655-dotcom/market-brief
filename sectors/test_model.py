@@ -25,6 +25,22 @@ class Safety(unittest.TestCase):
         self.assertEqual(indicators(a,a,a)['rsi'],100)
         self.assertEqual(streak([None,-12,80,50]),2)
         self.assertEqual(streak([1,None,-2]),-1)
+    def test_watch_cross_and_missing_day(self):
+        n=22
+        days=[str(dt.date(2026,1,1)+dt.timedelta(days=i)) for i in range(n)]
+        bars=[[100,0,100,100,1,100,10,None] for _ in days]
+        bars[-1]=[101,1,101,101,1,101,10,None]
+        funds=[None]*(n-2)+[[-10,1,1],[15,1,1]]
+        def calculate():
+            return stock('test',bars,funds,None,days,{},10,[None]*6,None)[0]
+        a=calculate()
+        self.assertTrue(a['cross20'] and a['cross5'])
+        self.assertEqual((a['netPrev'],a['net']),(-8,17))
+        bars[-2]=funds[-2]=None
+        a=calculate()
+        self.assertNotIn('netPrev',a)
+        self.assertNotIn('cross20',a)
+        self.assertNotIn('cross5',a)
     def test_ranks(self):
         rows={i:dict(amt=1,rs=i,cnt=5,width=80) for i in range(1,4)}
         grade(rows)

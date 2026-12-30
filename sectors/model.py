@@ -116,6 +116,12 @@ def stock(c,bars,flows,margin,days,rights,shares,bench,listed):
                 ps[i-1]=hi[i-1]=lo[i-1]=None
             else:scale*=adj[i]/close[i-1]
     out=indicators(ps,hi,lo)
+    # The watchlist needs a real prior close vs. its own moving average.
+    # Work on the same adjusted price basis and do not bridge gaps.
+    for window in (5,20):
+        earlier=ps[-window-1:-1]
+        if full(earlier,window) and out.get('ma'+str(window)) and p:
+            out['cross'+str(window)]=earlier[-1]<=fmean(earlier) and p>out['ma'+str(window)]
     sizes=WINDOWS+[sum(t[:4]==days[-1][:4] for t in days)]
     rets=[ret(diff,n) for n in sizes]
     if days[0][:4]==days[-1][:4]:rets[-1]=None
@@ -128,6 +134,8 @@ def stock(c,bars,flows,margin,days,rights,shares,bench,listed):
     if margin:out.update(margin=margin[0],short=margin[1])
     for j,key in enumerate(('f','i','dnet','net')):
         series=[(v[j] if j!=3 else sum(v)) if v else None for v in flows]
+        if len(series)>1 and series[-1] is not None and series[-2] is not None:
+            out[key+'Prev']=series[-2]
         out.update({key:series[-1],key+'5':tail(series,5),key+'20':tail(series,20),key+'Days':streak(series) if series[-1] is not None else None})
     periods(out,vol,amount,[[v[0],v[1],sum(v)] if v else None for v in flows],sizes)
     ma=[(1 if ps[i]>fmean(ps[i-19:i+1]) else 0) if i>=19 and full(ps[i-19:i+1],20) else None for i in range(len(days))]
