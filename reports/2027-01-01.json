@@ -1,9 +1,9 @@
 {
   "date": "2027-01-01",
-  "generated_at": "2027-01-01T06:04:14+08:00",
+  "generated_at": "2027-01-01T07:04:05+08:00",
   "sections": {
     "market": {
-      "status": "ok",
+      "status": "partial",
       "summary": "台股 2026-12-31 · 美股 2026-12-31 常規交易收盤。",
       "tables": [
         {
@@ -144,7 +144,8 @@
         }
       ],
       "notes": [
-        "台指期取近月夜盤最後成交價，成交量與前一夜盤比較。美股成交量依資料源可取得欄位列示，指數本身不一定提供成交量。"
+        "台指期取近月夜盤最後成交價，成交量與前一夜盤比較。美股成交量依資料源可取得欄位列示，指數本身不一定提供成交量。",
+        "1/1 元旦休市；沿用12/31收盤。夜盤38,366、-509、25,859口已核對期交所觀測站；前夜盤口數仍待同口徑複核（媒體報28,435口，原採集28,447口）。上市量額採TWSE月成交統計全市場口徑。"
       ],
       "sources": [
         {
@@ -162,9 +163,21 @@
         {
           "title": "FRED",
           "url": "https://fred.stlouisfed.org/series/NASDAQSOX"
+        },
+        {
+          "title": "TWSE 月成交統計",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?response=html"
+        },
+        {
+          "title": "期交所夜盤觀測站",
+          "url": "https://www.taifex.com.tw/eventTaifexTradingCenter/cht/index.do"
+        },
+        {
+          "title": "AP 美股收盤",
+          "url": "https://apnews.com/article/5100e06c7dfd3bae4fc2b18021c0b273"
         }
       ],
-      "updated_at": "2027-01-01T06:03:50+08:00"
+      "updated_at": "2027-01-01T07:04:05+08:00"
     },
     "ranking": {
       "status": "ok",
@@ -706,7 +719,7 @@
       "updated_at": "2027-01-01T06:03:50+08:00"
     },
     "etf": {
-      "status": "ok",
+      "status": "partial",
       "summary": "2026-12-31 與 2026-12-30 兩日股票持股差額，非實際成交明細。",
       "tables": [
         {
@@ -771,7 +784,8 @@
         }
       ],
       "notes": [
-        "持股變化以股票股數計算，不使用申贖籃子或期貨名目本金。"
+        "持股變化以股票股數計算，不使用申贖籃子或期貨名目本金。",
+        "本輪未取得兩日完整持股快照作獨立複核，保留採集結果。"
       ],
       "sources": [
         {
@@ -779,7 +793,7 @@
           "url": "https://www.ezmoney.com.tw/ETF/Transaction/PCF"
         }
       ],
-      "updated_at": "2027-01-01T06:03:50+08:00"
+      "updated_at": "2027-01-01T07:04:05+08:00"
     },
     "us": {
       "status": "partial",
@@ -905,12 +919,25 @@
       ],
       "notes": [
         "ANT 依既有追蹤代碼對應 Anthropic，與 Arista Networks（ANET）分開。SKHY 採美國掛牌標的。",
-        "清單當日無上漲個股。"
+        "清單當日無上漲個股。",
+        "ANT 收盤已交叉核對；13檔其餘行情沿用採集結果，尚未逐檔獨立複核，無正報酬者。"
       ],
       "sources": [
         {
           "title": "Yahoo Finance",
           "url": "https://finance.yahoo.com/"
+        },
+        {
+          "title": "ANT 正常盤歷史行情",
+          "url": "https://finance.yahoo.com/quote/ANT/history/"
+        },
+        {
+          "title": "ANT 當日事件",
+          "url": "https://invezz.com/uk/news/2026/12/31/why-anthropic-shares-are-tumbling-on-thursday/"
+        },
+        {
+          "title": "禁售時程",
+          "url": "https://www.stocktitan.net/articles/anthropic-ant-lockup-schedule-release-dates-2027"
         }
       ],
       "movers": {
@@ -920,19 +947,98 @@
           "date": "2026-12-31",
           "close": "144.70",
           "pct": "-5.65%",
-          "reason": "個股當日消息待查核。",
+          "reason": "12/31 AI軟體股普遍承壓，另有1/5最多3.03億股解除禁售限制的供給疑慮，以及媒體報導的資安與擬議集體訴訟風險；不能確定單一因素造成跌幅。",
           "related": "2382 廣達、6669 緯穎、3231 緯創（AI伺服器產業）"
         }
       },
-      "updated_at": "2027-01-01T06:03:50+08:00"
+      "updated_at": "2027-01-01T07:04:05+08:00"
     },
     "themes": {
-      "status": "missing",
-      "summary": "新聞、財報及事件待晨間查核。",
-      "tables": [],
-      "notes": [],
-      "sources": [],
-      "updated_at": "2027-01-01T06:03:50+08:00"
+      "status": "partial",
+      "summary": "12/31 美股年末收低，油價與殖利率上升、AI投資回報疑慮壓抑科技股；台股元旦休市。",
+      "tables": [
+        {
+          "title": "重要消息與產業連動",
+          "columns": [
+            "日期",
+            "事件",
+            "觀察重點"
+          ],
+          "rows": [
+            [
+              "12/31",
+              "美股連四日下跌",
+              "油價、利率及AI資本支出回報疑慮；留意台灣AI伺服器與半導體評價波動。"
+            ],
+            [
+              "12/31",
+              "NVIDIA 出口合規審查",
+              "當日跌1.33%；留意AI晶片供應鏈政策風險。"
+            ],
+            [
+              "1/1",
+              "美國精煉銅進口關稅15%生效",
+              "留意銅材成本及線纜產業，影響視採購及轉嫁能力而異。"
+            ],
+            [
+              "1/5",
+              "ANT 禁售限制部分解除",
+              "最多3.03億股可出售，不等於實際賣出。"
+            ]
+          ]
+        },
+        {
+          "title": "重要經濟日程（台灣時間）",
+          "columns": [
+            "日期",
+            "事件"
+          ],
+          "rows": [
+            [
+              "1/8 21:30",
+              "美國12月非農就業"
+            ],
+            [
+              "1/13 21:30",
+              "美國12月CPI"
+            ],
+            [
+              "1/28 03:00",
+              "FOMC利率決議（美東1/27）"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "尚未完整核對公司財報日程；產業連動僅為觀察方向，非因果或投資建議。"
+      ],
+      "sources": [
+        {
+          "title": "Reuters 美股",
+          "url": "https://www.reuters.com/business/wall-st-set-weakest-year-since-2022-ai-jitters-rate-hikes-dent-appetite-2026-12-31/"
+        },
+        {
+          "title": "NVIDIA 當日消息",
+          "url": "https://www.fool.com/coverage/stock-market-today/2026/12/31/stock-market-today-dec-31-nvidia-ends-2026-down-amid-ai-chip-probe-fallout/"
+        },
+        {
+          "title": "ANT 禁售時程",
+          "url": "https://www.stocktitan.net/articles/anthropic-ant-lockup-schedule-release-dates-2027"
+        },
+        {
+          "title": "BLS",
+          "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm"
+        },
+        {
+          "title": "Fed",
+          "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+        },
+        {
+          "title": "中央社台股封關",
+          "url": "https://www.cna.com.tw/news/afe/202612310151.aspx"
+        }
+      ],
+      "updated_at": "2027-01-01T07:04:05+08:00"
     },
     "watch": {
       "status": "ok",
