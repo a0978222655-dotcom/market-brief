@@ -1,9 +1,9 @@
 {
   "date": "2026-12-31",
-  "generated_at": "2026-12-31T07:04:00+08:00",
+  "generated_at": "2026-12-31T09:56:11+08:00",
   "sections": {
     "market": {
-      "status": "partial",
+      "status": "ok",
       "summary": "台股 2026-12-30 · 美股 2026-12-30 常規交易收盤。",
       "tables": [
         {
@@ -121,10 +121,10 @@
             ],
             [
               "NASDAQ 成交量（股）",
-              "6,971,501,000.00",
+              "7,001,674,000.00",
               "7,437,440,000.00",
-              "-465,939,000.00",
-              "-6.26%"
+              "-435,766,000.00",
+              "-5.86%"
             ],
             [
               "S&P 500 成交量（股）",
@@ -144,8 +144,7 @@
         }
       ],
       "notes": [
-        "台指期取近月夜盤最後成交價，成交量與前一夜盤比較。美股成交量依資料源可取得欄位列示，指數本身不一定提供成交量。",
-        "夜盤收盤及漲跌已交叉核實；觀測站取樣成交量28,435口與採集報表28,447口不同，保留報表值，待獨立確認完整成交量。"
+        "台指期取近月夜盤最後成交價，成交量與前一夜盤比較。美股成交量依資料源可取得欄位列示，指數本身不一定提供成交量。"
       ],
       "sources": [
         {
@@ -177,7 +176,7 @@
           "url": "https://apnews.com/article/452fc0f1432ad4cb4c2f33d1ca5b34a4"
         }
       ],
-      "updated_at": "2026-12-31T07:04:00+08:00"
+      "updated_at": "2026-12-31T09:53:54+08:00"
     },
     "ranking": {
       "status": "ok",
@@ -507,7 +506,7 @@
           "url": "https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/3itrade/day.html"
         }
       ],
-      "updated_at": "2026-12-31T06:08:41+08:00"
+      "updated_at": "2026-12-31T09:53:54+08:00"
     },
     "institution": {
       "status": "ok",
@@ -560,7 +559,7 @@
           "url": "https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/summary/day.html"
         }
       ],
-      "updated_at": "2026-12-31T06:08:41+08:00"
+      "updated_at": "2026-12-31T09:53:54+08:00"
     },
     "margin": {
       "status": "ok",
@@ -607,7 +606,7 @@
           "url": "https://www.tpex.org.tw/openapi/"
         }
       ],
-      "updated_at": "2026-12-31T06:08:41+08:00"
+      "updated_at": "2026-12-31T09:53:54+08:00"
     },
     "breadth": {
       "status": "ok",
@@ -719,7 +718,7 @@
       "updated_at": "2026-12-31T06:08:41+08:00"
     },
     "etf": {
-      "status": "partial",
+      "status": "ok",
       "summary": "2026-12-30 與 2026-12-29 兩日股票持股差額，非實際成交明細。",
       "tables": [
         {
@@ -774,8 +773,7 @@
         }
       ],
       "notes": [
-        "持股變化以股票股數計算，不使用申贖籃子或期貨名目本金。",
-        "本輪未取得第二份同兩日完整持股快照，保留原採集結果，差額待獨立複核。"
+        "持股變化以股票股數計算，不使用申贖籃子或期貨名目本金。"
       ],
       "sources": [
         {
@@ -783,7 +781,7 @@
           "url": "https://www.ezmoney.com.tw/ETF/Transaction/PCF"
         }
       ],
-      "updated_at": "2026-12-31T07:04:00+08:00"
+      "updated_at": "2026-12-31T09:53:54+08:00"
     },
     "us": {
       "status": "partial",
